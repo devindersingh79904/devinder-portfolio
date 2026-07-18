@@ -162,6 +162,13 @@ html:has(.pf) { scroll-behavior: smooth; }
 .pf-nav-link:hover { color: var(--ink); background: var(--chip-bg); }
 .pf-nav-link.is-active { color: var(--accent); background: var(--chip-bg); }
 .pf-nav-link.pf-nav-cta { color: var(--accent); }
+.pf-nav-link.pf-nav-resume {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 6px;
+  white-space: nowrap; line-height: 1;
+  color: var(--ink); border: 1px solid var(--line-2);
+}
+.pf-nav-link.pf-nav-resume svg { flex-shrink: 0; }
+.pf-nav-link.pf-nav-resume:hover { color: var(--accent); border-color: var(--accent-line); background: var(--chip-bg); }
 .pf-theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; margin-left: 4px;

@@ -112,7 +112,7 @@ export function Contact() {
                 className="pf-btn-primary"
                 onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
               >
-                <Download size={18} /> Download résumé
+                <Download size={18} /> Download resume
               </a>
             </div>
           )}

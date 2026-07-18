@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { Outlet, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Moon, Sun } from 'lucide-react'
+import { Download, Moon, Sun } from 'lucide-react'
 import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
-import { apiClient } from '@/services/api'
-import { usePageViewTracker, setAnalyticsEnabled } from '@/services/analytics'
+import { apiClient, getResumeDownloadUrl } from '@/services/api'
+import { usePageViewTracker, setAnalyticsEnabled, trackEvent } from '@/services/analytics'
+import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
 import { useTheme } from '@/lib/useTheme'
+import type { Profile } from '@/types'
 import '@/pages/public/portfolio.css'
 
 /**
@@ -24,6 +26,13 @@ export function PublicLayout() {
   })
   const s = (settingsResp as any)?.data || {}
   const on = (flag: string) => s[flag] ?? true
+
+  const { data: profileResp } = useQuery({
+    queryKey: QUERY_KEYS.PUBLIC_PROFILE,
+    queryFn: () => apiClient.get(API_ROUTES.PROFILE),
+  })
+  const profile = (profileResp as any)?.data as Profile | undefined
+  const showResume = on('resumeEnabled') && !!profile?.resumeUrl
 
   useEffect(() => {
     if ((settingsResp as any)?.data) setAnalyticsEnabled(s.analyticsEnabled ?? true)
@@ -61,6 +70,17 @@ export function PublicLayout() {
               <Link to={ROUTES.JD_MATCH} className="pf-nav-link pf-nav-cta">
                 JD Match
               </Link>
+            )}
+            {showResume && (
+              <a
+                href={getResumeDownloadUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="pf-nav-link pf-nav-resume"
+                onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
+              >
+                <Download size={13} /> Resume
+              </a>
             )}
             <button
               type="button"

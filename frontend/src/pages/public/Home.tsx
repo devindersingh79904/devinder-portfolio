@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
-import { Moon, Sun } from 'lucide-react'
+import { Download, Moon, Sun } from 'lucide-react'
 import { apiClient, getResumeDownloadUrl } from '@/services/api'
 import { LoadError } from '@/components/LoadError'
 import { Seo } from '@/components/Seo'
@@ -260,6 +260,17 @@ export function Home() {
                 JD Match
               </Link>
             )}
+            {showResume && (
+              <a
+                href={getResumeDownloadUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="pf-nav-link pf-nav-resume"
+                onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
+              >
+                <Download size={13} /> Resume
+              </a>
+            )}
             <button
               type="button"
               className="pf-theme-toggle"
@@ -295,10 +306,10 @@ export function Home() {
                     href={getResumeDownloadUrl()}
                     target="_blank"
                     rel="noreferrer"
-                    className="pf-btn-ghost"
+                    className="pf-btn-primary"
                     onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
                   >
-                    Résumé
+                    <Download size={16} /> Download resume
                   </a>
                 )}
                 {profile.githubUrl && (

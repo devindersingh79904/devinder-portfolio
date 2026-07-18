@@ -254,6 +254,28 @@ EDUCATION_SEED = [
     "description": "Bachelor of Computer Applications from Panjab University Chandigarh.",
     "display_order": 2,
     "is_active": True
+  },
+  {
+    "institution_name": "Govt. Senior Secondary School, Bhim Nagar, Moga",
+    "degree": "Senior Secondary (Class XII)",
+    "field_of_study": "Commerce",
+    "start_year": 2013,
+    "end_year": 2015,
+    "grade": "72.67%",
+    "description": "Senior Secondary (Commerce stream) under the Punjab School Education Board (PSEB).",
+    "display_order": 3,
+    "is_active": True
+  },
+  {
+    "institution_name": "Dr. Hedgewar Shaheed Om Parkash Sarvhitkari Vidya Mandir, Moga",
+    "degree": "Matriculation (Class X)",
+    "field_of_study": None,
+    "start_year": 2011,
+    "end_year": 2013,
+    "grade": "73.23%",
+    "description": "Matriculation under the Punjab School Education Board (PSEB).",
+    "display_order": 4,
+    "is_active": True
   }
 ]
 
