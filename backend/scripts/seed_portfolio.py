@@ -106,15 +106,20 @@ def seed_portfolio():
 
         # Seed Certifications
         for cert_data in CERTIFICATIONS_SEED:
+            # Parse ISO date strings to date objects (columns are Date types).
+            parsed = {**cert_data}
+            for date_key in ("issue_date", "expiry_date"):
+                raw = parsed.get(date_key)
+                parsed[date_key] = datetime.strptime(raw, "%Y-%m-%d").date() if raw else None
             existing = db.query(Certification).filter_by(
-                title=cert_data["title"],
-                issuer=cert_data["issuer"]
+                title=parsed["title"],
+                issuer=parsed["issuer"]
             ).first()
             if existing:
-                for key, value in cert_data.items():
+                for key, value in parsed.items():
                     setattr(existing, key, value)
             else:
-                db.add(Certification(**cert_data))
+                db.add(Certification(**parsed))
         db.commit()
         print("Certifications seeded/updated")
 

@@ -261,9 +261,9 @@ CERTIFICATIONS_SEED = [
   {
     "title": "Google Cloud Certified – Associate Cloud Engineer",
     "issuer": "Google Cloud",
-    "issue_date": None,
-    "expiry_date": None,
-    "credential_id": None,
+    "issue_date": "2021-07-22",
+    "expiry_date": "2023-07-22",
+    "credential_id": "26uFbX",
     "credential_url": None,
     "skills": ["Google Cloud", "Cloud Computing", "Infrastructure", "Deployment"],
     "display_order": 1,

@@ -1,5 +1,7 @@
 export { API_ROUTES } from './apiRoutes';
 export { ROUTES } from './routes';
+export { SECTIONS, sectionHref } from './sections';
+export type { SectionId } from './sections';
 export { MESSAGES } from './messages';
 export { QUERY_KEYS } from './queryKeys';
 export { ANALYTICS_EVENTS } from './analyticsEvents';

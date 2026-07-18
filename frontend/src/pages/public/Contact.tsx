@@ -1,19 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { apiClient, getResumeDownloadUrl } from '@/services/api'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Avatar } from '@/components/ui/avatar'
 import { Seo } from '@/components/Seo'
 import { LoadError } from '@/components/LoadError'
-// lucide brand icons (Linkedin/Github) aren't bundled in this build; use generic ones.
-import { Mail, Phone, Briefcase, Code2, MapPin, Download } from 'lucide-react'
-import { API_ROUTES, QUERY_KEYS } from '@/constants'
+import { ArrowLeft, Mail, Phone, Briefcase, Code2, MapPin, Download } from 'lucide-react'
+import { API_ROUTES, QUERY_KEYS, ROUTES } from '@/constants'
+import { trackEvent } from '@/services/analytics'
+import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
 import type { Profile } from '@/types'
 
 export function Contact() {
   const { data: profileResp, isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_PROFILE,
-    queryFn: () => apiClient.get(API_ROUTES.PROFILE)
+    queryFn: () => apiClient.get(API_ROUTES.PROFILE),
   })
 
   const profile: Profile | undefined = (profileResp as any)?.data
@@ -21,12 +20,7 @@ export function Contact() {
   if (isError) return <LoadError message="Couldn't load contact details." onRetry={() => refetch()} />
 
   const items = [
-    profile?.email && {
-      icon: Mail,
-      label: 'Email',
-      value: profile.email,
-      href: `mailto:${profile.email}`,
-    },
+    profile?.email && { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
     profile?.phone && {
       icon: Phone,
       label: 'Phone',
@@ -47,79 +41,83 @@ export function Contact() {
       href: profile.githubUrl,
       external: true,
     },
-    profile?.location && {
-      icon: MapPin,
-      label: 'Location',
-      value: profile.location,
-    },
+    profile?.location && { icon: MapPin, label: 'Location', value: profile.location },
   ].filter(Boolean) as Array<{ icon: any; label: string; value: string; href?: string; external?: boolean }>
 
   return (
-    <div className="container mx-auto p-4 sm:p-8 max-w-2xl space-y-8">
-      <Seo title="Contact - Portfolio" description="Get in touch — email, phone, LinkedIn, and GitHub." image={profile?.profileImageUrl} />
+    <div style={{ maxWidth: 760 }}>
+      <Seo
+        title="Contact — Portfolio"
+        description="Get in touch — email, phone, LinkedIn, and GitHub."
+        image={profile?.profileImageUrl}
+      />
 
-      <div className="space-y-4 text-center">
-        {(profile?.profileImageUrl || profile?.fullName) && (
-          <div className="flex justify-center">
-            <Avatar src={profile?.profileImageUrl} name={profile?.fullName} className="h-24 w-24" />
-          </div>
-        )}
-        <h1 className="text-4xl font-extrabold tracking-tight">Get In Touch</h1>
-        <p className="text-lg text-muted-foreground">
-          Feel free to reach out through any of the channels below.
+      <Link to={ROUTES.HOME} className="pf-back">
+        <ArrowLeft size={15} /> Back to portfolio
+      </Link>
+
+      <div className="pf-eyebrow">CONTACT</div>
+      <h1 className="pf-page-title">Get in touch.</h1>
+      <p className="pf-page-lead">Feel free to reach out through any of the channels below.</p>
+
+      {isLoading ? (
+        <p className="pf-page-lead" style={{ marginTop: 28 }}>
+          Loading contact details…
         </p>
-      </div>
-
-      <Card>
-        <CardContent className="pt-6">
-          {isLoading ? (
-            <p className="text-muted-foreground text-center py-8">Loading contact details...</p>
-          ) : (
-            <div className="space-y-4">
-              {items.map((item) => {
-                const Icon = item.icon
-                const content = (
-                  <div className="flex items-center gap-4 p-4 border rounded-lg hover:bg-muted/40 transition-colors">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground shrink-0">
-                      <Icon size={20} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm text-muted-foreground">{item.label}</p>
-                      <p className="font-medium break-words">{item.value}</p>
-                    </div>
+      ) : (
+        <div style={{ marginTop: 32 }}>
+          <div className="pf-contactinfo-grid">
+            {items.map((item) => {
+              const Icon = item.icon
+              const inner = (
+                <>
+                  <div className="pf-contactinfo-ic">
+                    <Icon size={18} />
                   </div>
-                )
-                return item.href ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    className="block"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div key={item.label}>{content}</div>
-                )
-              })}
-
-              {items.length === 0 && (
-                <p className="text-muted-foreground text-center py-8">Contact details are not available yet.</p>
-              )}
-
-              {profile?.resumeUrl && (
-                <div className="pt-2">
-                  <Button asChild className="w-full" size="lg">
-                    <a href={getResumeDownloadUrl()} target="_blank" rel="noreferrer">
-                      <Download size={18} className="mr-2" /> Download Resume
-                    </a>
-                  </Button>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="pf-contactinfo-label">{item.label}</div>
+                    <div className="pf-contactinfo-value">{item.value}</div>
+                  </div>
+                </>
+              )
+              return item.href ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  className="pf-contactinfo"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div key={item.label} className="pf-contactinfo">
+                  {inner}
                 </div>
-              )}
+              )
+            })}
+          </div>
+
+          {items.length === 0 && (
+            <p className="pf-page-lead" style={{ marginTop: 24 }}>
+              Contact details are not available yet.
+            </p>
+          )}
+
+          {profile?.resumeUrl && (
+            <div style={{ marginTop: 28 }}>
+              <a
+                href={getResumeDownloadUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="pf-btn-primary"
+                onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
+              >
+                <Download size={18} /> Download résumé
+              </a>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      )}
     </div>
   )
 }

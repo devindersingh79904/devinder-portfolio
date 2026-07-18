@@ -1,76 +1,89 @@
-import { useState, useEffect } from "react"
-import { Outlet, Link } from "react-router-dom"
-import { useQuery } from "@tanstack/react-query"
-import { ROUTES, APP_NAME, API_ROUTES, QUERY_KEYS } from "@/constants"
-import { apiClient } from "@/services/api"
-import { Menu, X } from "lucide-react"
-import { usePageViewTracker, setAnalyticsEnabled } from "@/services/analytics"
+import { useEffect } from 'react'
+import { Outlet, Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Moon, Sun } from 'lucide-react'
+import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
+import { apiClient } from '@/services/api'
+import { usePageViewTracker, setAnalyticsEnabled } from '@/services/analytics'
+import { useTheme } from '@/lib/useTheme'
+import '@/pages/public/portfolio.css'
 
+/**
+ * Shell for the public sub-pages (Contact, JD Match, Project detail). Mirrors
+ * the single-page Home chrome — grid backdrop, portfolio nav, theme toggle,
+ * footer — so the whole public site reads as one design. In-page nav links
+ * point back to the Home sections; the theme is shared via useTheme().
+ */
 export function PublicLayout() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   usePageViewTracker()
+  const { theme, toggleTheme } = useTheme()
 
   const { data: settingsResp } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_SETTINGS,
     queryFn: () => apiClient.get(API_ROUTES.SETTINGS),
   })
-  const s = settingsResp?.data || {}
+  const s = (settingsResp as any)?.data || {}
   const on = (flag: string) => s[flag] ?? true
 
   useEffect(() => {
-    if (settingsResp?.data) setAnalyticsEnabled(settingsResp.data.analyticsEnabled ?? true)
-  }, [settingsResp])
+    if ((settingsResp as any)?.data) setAnalyticsEnabled(s.analyticsEnabled ?? true)
+  }, [settingsResp]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen)
-
-  const close = () => setIsMobileMenuOpen(false)
-  const NavLinks = () => (
-    <>
-      <Link to={ROUTES.HOME} onClick={close} className="transition-colors hover:text-foreground/80">Home</Link>
-      {on('projectsEnabled') && <Link to={ROUTES.PROJECTS} onClick={close} className="transition-colors hover:text-foreground/80">Projects</Link>}
-      {on('experienceEnabled') && <Link to={ROUTES.EXPERIENCE} onClick={close} className="transition-colors hover:text-foreground/80">Experience</Link>}
-      {on('skillsEnabled') && <Link to={ROUTES.SKILLS} onClick={close} className="transition-colors hover:text-foreground/80">Skills</Link>}
-      {on('educationEnabled') && <Link to={ROUTES.EDUCATION} onClick={close} className="transition-colors hover:text-foreground/80">Education</Link>}
-      {on('certificationsEnabled') && <Link to={ROUTES.CERTIFICATIONS} onClick={close} className="transition-colors hover:text-foreground/80">Certifications</Link>}
-      {on('jdMatchEnabled') && (
-        <Link to={ROUTES.JD_MATCH} onClick={close} className="transition-colors hover:text-foreground/80 text-primary font-bold">JD Match</Link>
-      )}
-      {on('contactEnabled') && <Link to={ROUTES.CONTACT} onClick={close} className="transition-colors hover:text-foreground/80">Contact</Link>}
-    </>
-  )
+  const navSections = [
+    { id: SECTIONS.HOME, label: 'Home', flag: null },
+    { id: SECTIONS.ABOUT, label: 'About', flag: null },
+    { id: SECTIONS.EXPERIENCE, label: 'Experience', flag: 'experienceEnabled' },
+    { id: SECTIONS.PROJECTS, label: 'Projects', flag: 'projectsEnabled' },
+    { id: SECTIONS.SKILLS, label: 'Skills', flag: 'skillsEnabled' },
+    { id: SECTIONS.EDUCATION, label: 'Education', flag: 'educationEnabled' },
+    { id: SECTIONS.CERTIFICATIONS, label: 'Certs', flag: 'certificationsEnabled' },
+    { id: SECTIONS.CONTACT, label: 'Contact', flag: 'contactEnabled' },
+  ].filter((i) => !i.flag || on(i.flag))
 
   return (
-    <div className="min-h-screen flex flex-col font-sans">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center justify-between">
-          <Link to={ROUTES.HOME} className="font-bold text-xl">{APP_NAME}</Link>
-          
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center space-x-5 text-sm font-medium">
-            <NavLinks />
-          </nav>
+    <div className="pf" data-theme={theme}>
+      <div className="pf-grid" />
 
-          {/* Mobile Menu Toggle */}
-          <button className="lg:hidden p-2" onClick={toggleMenu} aria-label="Toggle menu">
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Nav */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden border-t bg-background px-4 py-4 space-y-4 flex flex-col text-sm font-medium shadow-md">
-            <NavLinks />
+      <nav className="pf-nav">
+        <div className="pf-nav-inner">
+          <Link to={ROUTES.HOME} className="pf-logo">
+            <span className="pf-logo-badge">DP</span>
+            <span className="pf-logo-text">Portfolio</span>
+          </Link>
+          <div className="pf-nav-links">
+            {/* Full anchors so a click from a sub-page navigates Home and scrolls. */}
+            {navSections.map((item) => (
+              <a key={item.id} href={`/${sectionHref(item.id as any)}`} className="pf-nav-link">
+                {item.label}
+              </a>
+            ))}
+            {on('jdMatchEnabled') && (
+              <Link to={ROUTES.JD_MATCH} className="pf-nav-link pf-nav-cta">
+                JD Match
+              </Link>
+            )}
+            <button
+              type="button"
+              className="pf-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
           </div>
-        )}
-      </header>
-      <main className="flex-1">
+        </div>
+      </nav>
+
+      <main className="pf-container pf-page">
         <Outlet />
       </main>
-      <footer className="border-t py-6 md:py-0">
-        <div className="container flex h-14 items-center justify-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
+
+      <div className="pf-container">
+        <div className="pf-footer" style={{ marginTop: 0, paddingBottom: 40 }}>
+          © {new Date().getFullYear()} Portfolio
         </div>
-      </footer>
+      </div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react"
-import { BrowserRouter, Routes, Route } from "react-router-dom"
-import { ROUTES, API_ROUTES, QUERY_KEYS } from "@/constants"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
+import { ROUTES, API_ROUTES, QUERY_KEYS, SECTIONS, sectionHref } from "@/constants"
 import { PublicLayout } from "@/components/layout/PublicLayout"
 import { AdminLayout } from "@/components/layout/AdminLayout"
 import { Toaster } from "sonner"
@@ -10,12 +10,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary"
 const Home = lazy(() => import("@/pages/public/Home").then(m => ({ default: m.Home })))
 const JDMatch = lazy(() => import("@/pages/public/JDMatch").then(m => ({ default: m.JDMatch })))
 const Contact = lazy(() => import("@/pages/public/Contact").then(m => ({ default: m.Contact })))
-const PublicProjects = lazy(() => import("@/pages/public/Projects").then(m => ({ default: m.PublicProjects })))
 const ProjectDetail = lazy(() => import("@/pages/public/ProjectDetail").then(m => ({ default: m.ProjectDetail })))
-const PublicExperience = lazy(() => import("@/pages/public/Experience").then(m => ({ default: m.PublicExperience })))
-const PublicEducation = lazy(() => import("@/pages/public/Education").then(m => ({ default: m.PublicEducation })))
-const PublicSkills = lazy(() => import("@/pages/public/Skills").then(m => ({ default: m.PublicSkills })))
-const PublicCertifications = lazy(() => import("@/pages/public/Certifications").then(m => ({ default: m.PublicCertifications })))
 const NotFound = lazy(() => import("@/pages/NotFound").then(m => ({ default: m.NotFound })))
 
 const AdminLogin = lazy(() => import("@/pages/admin/Login").then(m => ({ default: m.AdminLogin })))
@@ -59,15 +54,20 @@ function App() {
       <BrowserRouter>
         <Suspense fallback={<PageLoader />}>
         <Routes>
-        {/* Public Routes */}
+        {/* Home is the standalone single-page portfolio (its own nav/footer). */}
+        <Route path={ROUTES.HOME} element={<Home />} />
+
+        {/* The old list pages are now sections of the single-page Home:
+            redirect the bare routes to the matching Home anchor. */}
+        <Route path={ROUTES.PROJECTS} element={<Navigate to={`/${sectionHref(SECTIONS.PROJECTS)}`} replace />} />
+        <Route path={ROUTES.EXPERIENCE} element={<Navigate to={`/${sectionHref(SECTIONS.EXPERIENCE)}`} replace />} />
+        <Route path={ROUTES.EDUCATION} element={<Navigate to={`/${sectionHref(SECTIONS.EDUCATION)}`} replace />} />
+        <Route path={ROUTES.SKILLS} element={<Navigate to={`/${sectionHref(SECTIONS.SKILLS)}`} replace />} />
+        <Route path={ROUTES.CERTIFICATIONS} element={<Navigate to={`/${sectionHref(SECTIONS.CERTIFICATIONS)}`} replace />} />
+
+        {/* Pages that keep their own view share the restyled PublicLayout chrome. */}
         <Route element={<PublicLayout />}>
-          <Route path={ROUTES.HOME} element={<Home />} />
-          <Route path={ROUTES.PROJECTS} element={on('projectsEnabled') ? <PublicProjects /> : <NotFound />} />
           <Route path={ROUTES.PROJECT_DETAIL} element={on('projectsEnabled') ? <ProjectDetail /> : <NotFound />} />
-          <Route path={ROUTES.EXPERIENCE} element={on('experienceEnabled') ? <PublicExperience /> : <NotFound />} />
-          <Route path={ROUTES.EDUCATION} element={on('educationEnabled') ? <PublicEducation /> : <NotFound />} />
-          <Route path={ROUTES.SKILLS} element={on('skillsEnabled') ? <PublicSkills /> : <NotFound />} />
-          <Route path={ROUTES.CERTIFICATIONS} element={on('certificationsEnabled') ? <PublicCertifications /> : <NotFound />} />
           <Route path={ROUTES.JD_MATCH} element={on('jdMatchEnabled') ? <JDMatch /> : <NotFound />} />
           <Route path={ROUTES.CONTACT} element={on('contactEnabled') ? <Contact /> : <NotFound />} />
           <Route path="*" element={<NotFound />} />

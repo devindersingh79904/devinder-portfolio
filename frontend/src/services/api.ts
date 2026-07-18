@@ -3,6 +3,9 @@ import { API_BASE_URL, ROUTES } from '../constants';
 import { API_ROUTES } from '../constants/apiRoutes';
 import { v4 as uuidv4 } from 'uuid';
 import { getAccessToken, setAccessToken, clearAccessToken } from './auth';
+import { logger } from '../lib/logger';
+
+const log = logger.child('api');
 
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -63,17 +66,36 @@ apiClient.interceptors.request.use((config) => {
         config.headers['Authorization'] = `Bearer ${token}`;
     }
 
+    // Stamp a start time so the response interceptor can report round-trip latency.
+    (config as any).metadata = { startedAt: performance.now() };
+    log.debug(`→ ${config.method?.toUpperCase()} ${config.url}`, {
+        correlationId: config.headers['X-Correlation-ID'],
+    });
+
     return config;
 }, (error) => {
+    log.error('request setup failed', error);
     return Promise.reject(error);
 });
 
 apiClient.interceptors.response.use((response) => {
+    const startedAt = (response.config as any)?.metadata?.startedAt;
+    const ms = startedAt ? Math.round(performance.now() - startedAt) : undefined;
+    log.debug(
+        `← ${response.status} ${response.config.method?.toUpperCase()} ${response.config.url}${ms != null ? ` (${ms}ms)` : ''}`,
+    );
     return response.data; // we assume all responses follow APIResponse schema
 }, async (error) => {
     const original = error.config || {};
     const status = error.response?.status;
     const url: string = original.url || '';
+    const startedAt = (original as any)?.metadata?.startedAt;
+    const ms = startedAt ? Math.round(performance.now() - startedAt) : undefined;
+    const serverMessage = error.response?.data?.message || error.response?.data?.detail || error.message;
+    log.warn(
+        `✗ ${status ?? 'ERR'} ${original.method?.toUpperCase() ?? ''} ${url}${ms != null ? ` (${ms}ms)` : ''}`,
+        { message: serverMessage },
+    );
     const isAuthRoute = url.includes(API_ROUTES.ADMIN_REFRESH) || url.includes(API_ROUTES.ADMIN_LOGIN);
 
     // On a 401, try a one-shot refresh and replay the original request.
@@ -92,6 +114,5 @@ apiClient.interceptors.response.use((response) => {
         }
     }
 
-    const formattedError = error.response?.data?.message || error.response?.data?.detail || 'An unexpected error occurred';
-    return Promise.reject(new Error(formattedError));
+    return Promise.reject(new Error(serverMessage || 'An unexpected error occurred'));
 });

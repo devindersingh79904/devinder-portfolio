@@ -1,12 +1,9 @@
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/services/api'
-import { API_ROUTES, ROUTES } from '@/constants'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { Seo } from '@/components/Seo'
 import { ArrowLeft, ExternalLink, MonitorPlay } from 'lucide-react'
-import { QUERY_KEYS } from '@/constants'
+import { API_ROUTES, QUERY_KEYS, ROUTES } from '@/constants'
 
 export function ProjectDetail() {
   const { projectId } = useParams<{ projectId: string }>()
@@ -14,137 +11,112 @@ export function ProjectDetail() {
   const { data: response, isLoading, isError } = useQuery({
     queryKey: QUERY_KEYS.PROJECT_DETAIL(projectId!),
     queryFn: () => apiClient.get(API_ROUTES.PROJECT_DETAIL(projectId as string)),
-    enabled: !!projectId
+    enabled: !!projectId,
   })
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading project details...</div>
+    return <p className="pf-page-lead">Loading project details…</p>
   }
 
-  if (isError || !response?.data) {
+  if (isError || !(response as any)?.data) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center space-y-4">
-        <h2 className="text-2xl font-bold">Project Not Found</h2>
-        <Button asChild>
-          <Link 
-            to={ROUTES.PROJECTS}
-          >
-            Back to Projects
-          </Link>
-        </Button>
+      <div>
+        <Link to={ROUTES.HOME} className="pf-back">
+          <ArrowLeft size={15} /> Back to portfolio
+        </Link>
+        <h1 className="pf-page-title">Project not found.</h1>
       </div>
     )
   }
 
-  const project = response.data
+  const project = (response as any).data
+  const techStack: string[] = Array.isArray(project.techStack) ? project.techStack : []
+  const features: string[] = Array.isArray(project.features) ? project.features : []
+
+  const links = [
+    project.liveUrl && { label: 'Live project', url: project.liveUrl, icon: ExternalLink },
+    project.githubUrl && { label: 'Source code', url: project.githubUrl, icon: ExternalLink },
+    project.demoUrl && { label: 'Video demo', url: project.demoUrl, icon: MonitorPlay },
+    project.architectureUrl && { label: 'Architecture', url: project.architectureUrl, icon: ExternalLink },
+  ].filter(Boolean) as Array<{ label: string; url: string; icon: any }>
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-4xl space-y-8 animate-in fade-in zoom-in duration-500">
-      <Link to={ROUTES.PROJECTS} className="inline-flex items-center text-sm font-medium hover:text-primary transition-colors">
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to all projects
+    <div style={{ maxWidth: 920 }}>
+      <Seo title={`${project.title} — Portfolio`} description={project.shortDescription} />
+
+      <Link to={ROUTES.HOME + '#projects'} className="pf-back">
+        <ArrowLeft size={15} /> Back to projects
       </Link>
 
-      <div className="space-y-4">
-        <div className="flex items-center space-x-4">
-          <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">{project.title}</h1>
-          {project.isFeatured && (
-            <Badge variant="default" className="text-sm px-3 py-1">Featured</Badge>
+      <div className="pf-eyebrow">{project.isFeatured ? 'FEATURED PROJECT' : 'PROJECT'}</div>
+      <h1 className="pf-page-title">{project.title}</h1>
+      {project.shortDescription && <p className="pf-page-lead">{project.shortDescription}</p>}
+
+      {links.length > 0 && (
+        <div className="pf-cta-row" style={{ marginTop: 24 }}>
+          {links.map((l, i) => {
+            const Icon = l.icon
+            return (
+              <a
+                key={l.label}
+                href={l.url}
+                target="_blank"
+                rel="noreferrer"
+                className={i === 0 ? 'pf-btn-primary' : 'pf-btn-ghost'}
+              >
+                <Icon size={16} /> {l.label}
+              </a>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="pf-proj-detail-grid">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <section>
+            <h2 className="pf-h3" style={{ fontSize: 20, marginBottom: 12 }}>About the project</h2>
+            <div className="pf-card">
+              <p className="pf-prose" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
+                {project.detailedDescription || 'No detailed description provided.'}
+              </p>
+            </div>
+          </section>
+
+          {project.problemSolved && (
+            <section>
+              <h2 className="pf-h3" style={{ fontSize: 20, marginBottom: 12 }}>Problem solved</h2>
+              <div className="pf-card">
+                <p className="pf-prose" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
+                  {project.problemSolved}
+                </p>
+              </div>
+            </section>
           )}
         </div>
-        <p className="text-xl text-muted-foreground leading-relaxed">
-          {project.shortDescription}
-        </p>
-      </div>
 
-      <div className="flex flex-wrap gap-4 pt-4 border-t">
-        {project.liveUrl && (
-          <Button asChild>
-            <a href={project.liveUrl} target="_blank" rel="noreferrer">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              Live Project
-            </a>
-          </Button>
-        )}
-        {project.githubUrl && (
-          <Button variant="outline" asChild>
-            <a href={project.githubUrl} target="_blank" rel="noreferrer">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              Source Code
-            </a>
-          </Button>
-        )}
-        {project.demoUrl && (
-          <Button variant="outline" asChild>
-            <a href={project.demoUrl} target="_blank" rel="noreferrer">
-              <MonitorPlay className="mr-2 h-4 w-4" />
-              Video Demo
-            </a>
-          </Button>
-        )}
-        {project.architectureUrl && (
-          <Button variant="secondary" asChild>
-            <a href={project.architectureUrl} target="_blank" rel="noreferrer">
-              Architecture Diagram
-            </a>
-          </Button>
-        )}
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-3">
-        <div className="md:col-span-2 space-y-8">
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold tracking-tight">About the Project</h2>
-            <Card className="border-none shadow-sm bg-card/50 backdrop-blur">
-              <CardContent className="pt-6">
-                <p className="leading-7 whitespace-pre-wrap">
-                  {project.detailedDescription || "No detailed description provided."}
-                </p>
-              </CardContent>
-            </Card>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold tracking-tight">Problem Solved</h2>
-            <Card className="border-none shadow-sm bg-card/50 backdrop-blur">
-              <CardContent className="pt-6">
-                <p className="leading-7 whitespace-pre-wrap">
-                  {project.problemSolved || "No problem statement provided."}
-                </p>
-              </CardContent>
-            </Card>
-          </section>
-        </div>
-
-        <div className="space-y-8">
-          {project.techStack && (
-            <section className="space-y-4">
-              <h3 className="text-lg font-semibold tracking-tight">Technologies</h3>
-              <div className="flex flex-wrap gap-2">
-                {Array.isArray(project.techStack) ? project.techStack.map((tech: string, i: number) => (
-                  <Badge key={i} variant="secondary" className="px-3 py-1 font-medium">{tech}</Badge>
-                )) : Object.entries(project.techStack).map(([category, techs]: any) => (
-                  <div key={category} className="w-full space-y-2">
-                    <span className="text-xs font-semibold uppercase text-muted-foreground">{category}</span>
-                    <div className="flex flex-wrap gap-2">
-                      {Array.isArray(techs) ? techs.map((t, i) => (
-                        <Badge key={i} variant="secondary">{t}</Badge>
-                      )) : <Badge variant="secondary">{techs}</Badge>}
-                    </div>
-                  </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          {techStack.length > 0 && (
+            <section>
+              <h3 className="pf-skill-cat-name" style={{ display: 'block', marginBottom: 12 }}>Technologies</h3>
+              <div className="pf-tech-row">
+                {techStack.map((t) => (
+                  <span key={t} className="pf-tech">
+                    {t}
+                  </span>
                 ))}
               </div>
             </section>
           )}
 
-          {project.features && (
-            <section className="space-y-4">
-              <h3 className="text-lg font-semibold tracking-tight">Key Features</h3>
-              <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                {Array.isArray(project.features) ? project.features.map((feature: string, i: number) => (
-                  <li key={i}>{feature}</li>
-                )) : Object.values(project.features).map((feature: any, i: number) => (
-                  <li key={i}>{feature}</li>
+          {features.length > 0 && (
+            <section>
+              <h3 className="pf-skill-cat-name" style={{ display: 'block', marginBottom: 12 }}>Key features</h3>
+              <ul className="pf-list">
+                {features.map((f, i) => (
+                  <li key={i}>
+                    <span className="mark">▹</span>
+                    <span>{f}</span>
+                  </li>
                 ))}
               </ul>
             </section>
