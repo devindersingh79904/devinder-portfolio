@@ -66,6 +66,15 @@ apiClient.interceptors.request.use((config) => {
         config.headers['Authorization'] = `Bearer ${token}`;
     }
 
+    // For file uploads, remove the default application/json Content-Type so the
+    // browser sets multipart/form-data WITH the boundary token — otherwise the
+    // server can't parse the file and rejects the request (422 Validation failed).
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+        const h: any = config.headers;
+        if (h && typeof h.delete === 'function') h.delete('Content-Type');
+        else if (h) delete h['Content-Type'];
+    }
+
     // Stamp a start time so the response interceptor can report round-trip latency.
     (config as any).metadata = { startedAt: performance.now() };
     log.debug(`→ ${config.method?.toUpperCase()} ${config.url}`, {
