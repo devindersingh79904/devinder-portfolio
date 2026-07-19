@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
-import { Download, Moon, Sun } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { api, getResumeDownloadUrl } from '@/services/api'
 import { LoadError } from '@/components/LoadError'
 import { Seo } from '@/components/Seo'
+import { PortfolioNav } from '@/components/layout/PortfolioNav'
 import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
 import type { SectionId } from '@/constants'
 import { SKILL_CATEGORIES } from '@/constants/enums'
@@ -244,46 +245,21 @@ export function Home() {
       <div className="pf-grid" />
 
       {/* ---- nav ---- */}
-      <nav className="pf-nav">
-        <div className="pf-nav-inner">
+      <PortfolioNav
+        logo={
           <a href={sectionHref(SECTIONS.HOME)} className="pf-logo">
             <span className="pf-logo-badge">{initials(profile.fullName)}</span>
             <span className="pf-logo-text">{profile.fullName}</span>
           </a>
-          <div className="pf-nav-links">
-            {navSections.map((item) => (
-              <a key={item.id} href={sectionHref(item.id)} data-nav-link={item.id} className="pf-nav-link">
-                {item.label}
-              </a>
-            ))}
-            {on('jdMatchEnabled') && (
-              <Link to={ROUTES.JD_MATCH} className="pf-nav-link pf-nav-cta">
-                JD Match
-              </Link>
-            )}
-            {showResume && (
-              <a
-                href={getResumeDownloadUrl()}
-                target="_blank"
-                rel="noreferrer"
-                className="pf-nav-link pf-nav-resume"
-                onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
-              >
-                <Download size={13} /> Resume
-              </a>
-            )}
-            <button
-              type="button"
-              className="pf-theme-toggle"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-          </div>
-        </div>
-      </nav>
+        }
+        sections={navSections}
+        hrefFor={sectionHref}
+        showJdMatch={on('jdMatchEnabled')}
+        showResume={showResume}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        spy
+      />
 
       <div className="pf-container">
         {/* ---- hero ---- */}

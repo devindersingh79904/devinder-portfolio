@@ -179,6 +179,19 @@ html:has(.pf) { scroll-behavior: smooth; }
   transition: color .2s, background .2s, border-color .2s;
 }
 .pf-theme-toggle:hover { color: var(--ink); background: var(--chip-bg); border-color: var(--ghost-hover-border); }
+/* Always-visible bar actions (theme toggle + mobile hamburger). */
+.pf-nav-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.pf-nav-burger {
+  display: none; /* desktop: links are inline, no burger needed */
+  align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 8px; cursor: pointer;
+  color: var(--ink-mute);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  transition: color .2s, background .2s, border-color .2s;
+}
+.pf-nav-burger:hover { color: var(--ink); background: var(--chip-bg); border-color: var(--ghost-hover-border); }
 
 /* ---- layout container ---- */
 .pf-container {
@@ -520,30 +533,39 @@ html:has(.pf) { scroll-behavior: smooth; }
   .pf-stats { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Below the tablet breakpoint the ~10-item section nav would wrap into a tall,
-   cluttered block that overlaps content (the fixed-nav content offset assumes a
-   single row). Collapse it to one horizontally-scrollable row instead. */
+/* Below the tablet breakpoint the ~10-item section nav can't fit on one row.
+   Collapse it behind a hamburger: the logo and theme toggle stay in the bar and
+   the links drop into a full-width panel underneath. (A horizontally scrolling
+   nav was rejected — it hides items with no affordance that more exist.) */
 @media (max-width: 760px) {
   .pf-nav-inner { gap: 12px; }
-  .pf-logo { flex-shrink: 0; }
+  .pf-logo { flex-shrink: 0; margin-right: auto; }
+  .pf-nav-burger { display: inline-flex; }
+
   .pf-nav-links {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    min-width: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    display: none;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px 18px 16px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--nav-border);
+    max-height: calc(100vh - 100%);
+    overflow-y: auto;
   }
-  .pf-nav-links::-webkit-scrollbar { display: none; }
-  .pf-nav-link, .pf-theme-toggle, .pf-nav-resume { flex-shrink: 0; }
+  .pf-nav-links[data-open='true'] { display: flex; }
+  /* Comfortable tap targets in the drop panel. */
+  .pf-nav-link { font-size: 13.5px; padding: 11px 12px; }
+  .pf-nav-link.pf-nav-resume { justify-content: center; margin-top: 6px; }
 }
 
 @media (max-width: 640px) {
   .pf-container { padding: 0 18px; }
   .pf-nav-inner { padding: 12px 18px; }
   .pf-logo-text { display: none; }
-  .pf-nav-link { font-size: 11.5px; padding: 7px 9px; }
   .pf-section { padding: 56px 0; }
   .pf-hero { padding: 96px 0 48px; }
   .pf-page { padding: 104px 0 72px; }

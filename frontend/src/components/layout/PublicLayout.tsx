@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
 import { Outlet, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Download, Moon, Sun } from 'lucide-react'
 import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
 import type { SectionId } from '@/constants'
-import { api, getResumeDownloadUrl } from '@/services/api'
-import { usePageViewTracker, setAnalyticsEnabled, trackEvent } from '@/services/analytics'
-import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
+import { api } from '@/services/api'
+import { usePageViewTracker, setAnalyticsEnabled } from '@/services/analytics'
 import { useTheme } from '@/lib/useTheme'
+import { PortfolioNav } from './PortfolioNav'
 import type { FeatureFlag, Profile, SiteSettings } from '@/types'
 import '@/pages/public/portfolio.css'
 
@@ -55,47 +54,21 @@ export function PublicLayout() {
     <div className="pf" data-theme={theme}>
       <div className="pf-grid" />
 
-      <nav className="pf-nav">
-        <div className="pf-nav-inner">
+      {/* Full anchors so a click from a sub-page navigates Home and scrolls. */}
+      <PortfolioNav
+        logo={
           <Link to={ROUTES.HOME} className="pf-logo">
             <span className="pf-logo-badge">DP</span>
             <span className="pf-logo-text">Portfolio</span>
           </Link>
-          <div className="pf-nav-links">
-            {/* Full anchors so a click from a sub-page navigates Home and scrolls. */}
-            {visibleSections.map((item) => (
-              <a key={item.id} href={`/${sectionHref(item.id)}`} className="pf-nav-link">
-                {item.label}
-              </a>
-            ))}
-            {on('jdMatchEnabled') && (
-              <Link to={ROUTES.JD_MATCH} className="pf-nav-link pf-nav-cta">
-                JD Match
-              </Link>
-            )}
-            {showResume && (
-              <a
-                href={getResumeDownloadUrl()}
-                target="_blank"
-                rel="noreferrer"
-                className="pf-nav-link pf-nav-resume"
-                onClick={() => trackEvent(ANALYTICS_EVENTS.RESUME_DOWNLOAD)}
-              >
-                <Download size={13} /> Resume
-              </a>
-            )}
-            <button
-              type="button"
-              className="pf-theme-toggle"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-          </div>
-        </div>
-      </nav>
+        }
+        sections={visibleSections}
+        hrefFor={(id) => `/${sectionHref(id)}`}
+        showJdMatch={on('jdMatchEnabled')}
+        showResume={showResume}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
 
       <main className="pf-container pf-page">
         <Outlet />
