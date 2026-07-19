@@ -57,7 +57,6 @@ function emit(
   const label = `%c${ts} ${level.toUpperCase().padEnd(5)} [${scope}]`
   const args: unknown[] = [label, LEVEL_STYLE[level], message]
   if (context !== undefined) args.push(context)
-  // eslint-disable-next-line no-console
   console[CONSOLE_METHOD[level]](...args)
 }
 

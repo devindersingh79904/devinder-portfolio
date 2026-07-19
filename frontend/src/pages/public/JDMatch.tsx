@@ -1,13 +1,22 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { apiClient } from '@/services/api'
+import { api } from '@/services/api'
 import { Seo } from '@/components/Seo'
 import { ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { API_ROUTES, ROUTES } from '@/constants'
 import { trackEvent } from '@/services/analytics'
 import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
+import type { JDMatchResult } from '@/types'
+
+interface JdMatchRequest {
+  jdText: string
+  hrName: string
+  hrEmail: string
+  companyName: string
+  roleTitle: string
+}
 
 const chipBase: React.CSSProperties = {
   fontFamily: "'JetBrains Mono', monospace",
@@ -43,12 +52,12 @@ export function JDMatch() {
   const [roleTitle, setRoleTitle] = useState('')
 
   const matchMutation = useMutation({
-    mutationFn: (data: any) => apiClient.post(API_ROUTES.JD_MATCH, data),
+    mutationFn: (data: JdMatchRequest) => api.post<JDMatchResult>(API_ROUTES.JD_MATCH, data),
     onSuccess: () => {
       toast.success('Analysis complete!')
       trackEvent(ANALYTICS_EVENTS.JD_MATCH_SUBMITTED)
     },
-    onError: (err: any) => toast.error(err?.message || 'Failed to analyze the job description'),
+    onError: (err) => toast.error(err?.message || 'Failed to analyze the job description'),
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -57,7 +66,7 @@ export function JDMatch() {
     matchMutation.mutate({ jdText, hrName, hrEmail, companyName: company, roleTitle })
   }
 
-  const result = matchMutation.data?.data as any
+  const result = matchMutation.data?.data
 
   return (
     <div style={{ maxWidth: 900 }}>
@@ -135,13 +144,13 @@ export function JDMatch() {
           <div className="pf-card">
             <div className="pf-eyebrow" style={{ marginBottom: 16 }}>RELEVANT EXPERIENCE & PROJECTS</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {(result.relevantExperience ?? []).map((e: any, i: number) => (
+              {(result.relevantExperience ?? []).map((e, i) => (
                 <div key={`e${i}`} style={{ borderLeft: '2px solid var(--accent)', paddingLeft: 16 }}>
                   <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{e.role}</div>
                   <div className="pf-cert-issuer" style={{ margin: 0 }}>{e.companyName}</div>
                 </div>
               ))}
-              {(result.relevantProjects ?? []).map((p: any, i: number) => (
+              {(result.relevantProjects ?? []).map((p, i) => (
                 <div key={`p${i}`} style={{ borderLeft: '2px solid var(--accent)', paddingLeft: 16 }}>
                   <div style={{ fontWeight: 600, color: 'var(--ink)' }}>Project: {p.title}</div>
                 </div>

@@ -3,11 +3,12 @@ import { Outlet, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Moon, Sun } from 'lucide-react'
 import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
-import { apiClient, getResumeDownloadUrl } from '@/services/api'
+import type { SectionId } from '@/constants'
+import { api, getResumeDownloadUrl } from '@/services/api'
 import { usePageViewTracker, setAnalyticsEnabled, trackEvent } from '@/services/analytics'
 import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
 import { useTheme } from '@/lib/useTheme'
-import type { Profile } from '@/types'
+import type { FeatureFlag, Profile, SiteSettings } from '@/types'
 import '@/pages/public/portfolio.css'
 
 /**
@@ -22,23 +23,23 @@ export function PublicLayout() {
 
   const { data: settingsResp } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_SETTINGS,
-    queryFn: () => apiClient.get(API_ROUTES.SETTINGS),
+    queryFn: () => api.get<SiteSettings>(API_ROUTES.SETTINGS),
   })
-  const s = (settingsResp as any)?.data || {}
-  const on = (flag: string) => s[flag] ?? true
+  const s: SiteSettings = settingsResp?.data ?? {}
+  const on = (flag: FeatureFlag) => s[flag] ?? true
 
   const { data: profileResp } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_PROFILE,
-    queryFn: () => apiClient.get(API_ROUTES.PROFILE),
+    queryFn: () => api.get<Profile>(API_ROUTES.PROFILE),
   })
-  const profile = (profileResp as any)?.data as Profile | undefined
+  const profile = profileResp?.data
   const showResume = on('resumeEnabled') && !!profile?.resumeUrl
 
   useEffect(() => {
-    if ((settingsResp as any)?.data) setAnalyticsEnabled(s.analyticsEnabled ?? true)
+    if (settingsResp?.data) setAnalyticsEnabled(s.analyticsEnabled ?? true)
   }, [settingsResp]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const navSections = [
+  const navSections: Array<{ id: SectionId; label: string; flag: FeatureFlag | null }> = [
     { id: SECTIONS.HOME, label: 'Home', flag: null },
     { id: SECTIONS.ABOUT, label: 'About', flag: null },
     { id: SECTIONS.EXPERIENCE, label: 'Experience', flag: 'experienceEnabled' },
@@ -47,7 +48,8 @@ export function PublicLayout() {
     { id: SECTIONS.EDUCATION, label: 'Education', flag: 'educationEnabled' },
     { id: SECTIONS.CERTIFICATIONS, label: 'Certs', flag: 'certificationsEnabled' },
     { id: SECTIONS.CONTACT, label: 'Contact', flag: 'contactEnabled' },
-  ].filter((i) => !i.flag || on(i.flag))
+  ]
+  const visibleSections = navSections.filter((i) => !i.flag || on(i.flag))
 
   return (
     <div className="pf" data-theme={theme}>
@@ -61,8 +63,8 @@ export function PublicLayout() {
           </Link>
           <div className="pf-nav-links">
             {/* Full anchors so a click from a sub-page navigates Home and scrolls. */}
-            {navSections.map((item) => (
-              <a key={item.id} href={`/${sectionHref(item.id as any)}`} className="pf-nav-link">
+            {visibleSections.map((item) => (
+              <a key={item.id} href={`/${sectionHref(item.id)}`} className="pf-nav-link">
                 {item.label}
               </a>
             ))}

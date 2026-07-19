@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { apiClient } from '@/services/api'
+import { api } from '@/services/api'
 import { setAccessToken } from '@/services/auth'
 import { ROUTES, API_ROUTES } from '@/constants'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
@@ -20,15 +20,15 @@ export function AdminLogin() {
     setError('')
     setLoading(true)
     try {
-      const response: any = await apiClient.post(API_ROUTES.ADMIN_LOGIN, { email, password })
+      const response = await api.post<{ access_token?: string }>(API_ROUTES.ADMIN_LOGIN, { email, password })
       if (response.data?.access_token) {
         setAccessToken(response.data.access_token)
         navigate(ROUTES.ADMIN_DASHBOARD)
       } else {
         setError('Login failed. Token missing from server response.')
       }
-    } catch (err: any) {
-      setError(err.message || 'Login failed')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed')
     } finally {
       setLoading(false)
     }

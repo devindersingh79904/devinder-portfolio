@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
 import { Menu } from "lucide-react"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { apiClient, tryRefresh } from "@/services/api"
+import { api, tryRefresh } from "@/services/api"
 import { getAccessToken, clearAccessToken } from "@/services/auth"
 
 export function AdminLayout() {
@@ -20,11 +20,6 @@ export function AdminLayout() {
     }
   }, [authed])
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false)
-  }, [location.pathname])
-
   if (authed === null) {
     return <div className="p-8 text-muted-foreground">Authenticating…</div>
   }
@@ -33,7 +28,7 @@ export function AdminLayout() {
   }
 
   const handleLogout = async () => {
-    try { await apiClient.post(API_ROUTES.ADMIN_LOGOUT) } catch { /* ignore */ }
+    try { await api.post(API_ROUTES.ADMIN_LOGOUT) } catch { /* ignore */ }
     clearAccessToken()
     navigate(ROUTES.ADMIN_LOGIN)
   }
@@ -68,9 +63,10 @@ export function AdminLayout() {
             <SheetTitle className="font-bold text-xl mb-4">Admin Panel</SheetTitle>
             <nav className="flex flex-col gap-2 text-sm">
               {navLinks.map((link) => (
-                <Link 
-                  key={link.name} 
-                  to={link.path} 
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={`p-3 rounded hover:bg-muted ${location.pathname === link.path ? 'bg-muted font-medium' : ''}`}
                 >
                   {link.name}

@@ -20,8 +20,9 @@ const AdminSettings = lazy(() => import("@/pages/admin/Settings").then(m => ({ d
 const GenericCrud = lazy(() => import("@/pages/admin/GenericCrud").then(m => ({ default: m.GenericCrud })))
 
 import { useQuery } from "@tanstack/react-query"
-import { apiClient } from "@/services/api"
+import { api } from "@/services/api"
 import { SKILL_CATEGORIES, SKILL_PROFICIENCIES } from "@/constants/enums"
+import type { FeatureFlag, MetadataEnums, SiteSettings } from "@/types"
 
 function PageLoader() {
   return <div className="p-8 text-muted-foreground">Loading…</div>
@@ -32,21 +33,21 @@ function PageLoader() {
 function App() {
   const { data: enumsResp } = useQuery({
     queryKey: QUERY_KEYS.METADATA_ENUMS,
-    queryFn: () => apiClient.get(API_ROUTES.METADATA_ENUMS),
+    queryFn: () => api.get<MetadataEnums>(API_ROUTES.METADATA_ENUMS),
     staleTime: Infinity
   })
 
-  const enumsData = enumsResp?.data || {}
+  const enumsData: MetadataEnums = enumsResp?.data ?? {}
   const skillCategories = enumsData.skillCategories || SKILL_CATEGORIES
   const skillProficiencies = enumsData.skillProficiencies || SKILL_PROFICIENCIES
 
   const { data: settingsResp } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_SETTINGS,
-    queryFn: () => apiClient.get(API_ROUTES.SETTINGS),
+    queryFn: () => api.get<SiteSettings>(API_ROUTES.SETTINGS),
   })
   // Default to enabled while loading so behavior is unchanged on the happy path.
-  const flags = settingsResp?.data || {}
-  const on = (flag: string) => flags[flag] ?? true
+  const flags: SiteSettings = settingsResp?.data ?? {}
+  const on = (flag: FeatureFlag) => flags[flag] ?? true
 
   return (
     <ErrorBoundary>

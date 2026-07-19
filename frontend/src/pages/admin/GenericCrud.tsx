@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiClient, downloadFile } from '@/services/api'
+import { api, downloadFile } from '@/services/api'
 import { QUERY_KEYS } from '@/constants'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -32,6 +32,23 @@ interface GenericCrudProps {
   exportEndpoint?: string
 }
 
+// Rows come back from a generic list endpoint, so the exact shape varies by
+// entity; every row has an id and may carry an isActive flag plus dynamic fields.
+interface CrudRow {
+  id: string
+  isActive?: boolean
+  [key: string]: unknown
+}
+
+interface CrudPage {
+  content?: CrudRow[]
+  totalPages?: number
+  first?: boolean
+  last?: boolean
+}
+
+type CrudFormData = Record<string, unknown>
+
 export function GenericCrud({ entityName, endpoint, columns, fields = [], readOnly = false, exportEndpoint }: GenericCrudProps) {
   const queryClient = useQueryClient()
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -42,20 +59,19 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
   const [size, setSize] = useState(10)
 
   // Dynamically build Zod schema
-  const schemaMap: any = {}
+  const schemaMap: Record<string, z.ZodTypeAny> = {}
   fields.forEach(f => {
-    let fieldSchema: any
+    let fieldSchema: z.ZodTypeAny
     if (f.type === 'number') {
       fieldSchema = z.coerce.number()
     } else if (f.type === 'boolean') {
       fieldSchema = z.coerce.boolean()
     } else {
-      fieldSchema = z.string()
+      // Enforce non-empty on required string fields via ZodString before widening.
+      fieldSchema = f.required ? z.string().min(1, `${f.label} is required`) : z.string()
     }
     if (!f.required) {
       fieldSchema = fieldSchema.optional().or(z.literal(''))
-    } else if (f.type !== 'number' && f.type !== 'boolean') {
-      fieldSchema = fieldSchema.min(1, `${f.label} is required`)
     }
     schemaMap[f.key] = fieldSchema
   })
@@ -67,11 +83,11 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
   
   const { data, isLoading } = useQuery({
     queryKey: QUERY_KEYS.GENERIC_CRUD_LIST(endpoint, page, size),
-    queryFn: () => apiClient.get(`${endpoint}?page=${page}&size=${size}`)
+    queryFn: () => api.get<CrudPage>(`${endpoint}?page=${page}&size=${size}`)
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => apiClient.post(`${endpoint}`, data),
+    mutationFn: (data: CrudFormData) => api.post(`${endpoint}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GENERIC_CRUD(endpoint) })
       toast.success(`${entityName} created successfully`)
@@ -81,7 +97,7 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string, data: any }) => apiClient.put(`${endpoint}/${id}`, data),
+    mutationFn: ({ id, data }: { id: string, data: CrudFormData }) => api.put(`${endpoint}/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GENERIC_CRUD(endpoint) })
       toast.success(`${entityName} updated successfully`)
@@ -91,7 +107,7 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiClient.delete(`${endpoint}/${id}`),
+    mutationFn: (id: string) => api.delete(`${endpoint}/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GENERIC_CRUD(endpoint) })
       toast.success(`${entityName} deleted successfully`)
@@ -103,7 +119,7 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
     }
   })
 
-  const paginationData = data?.data || {}
+  const paginationData: CrudPage = data?.data || {}
   const items = paginationData.content || []
   const totalPages = paginationData.totalPages || 0
   const isFirst = paginationData.first ?? true
@@ -115,27 +131,28 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
     setIsModalOpen(true)
   }
 
-  const openEditModal = (item: any) => {
+  const openEditModal = (item: CrudRow) => {
     setEditingId(item.id)
     fields.forEach(f => {
       let val = item[f.key]
-      if (f.type === 'date' && val) {
+      if (f.type === 'date' && typeof val === 'string') {
         val = val.split('T')[0]
-      } else if (f.type === 'array' && val) {
-        val = Array.isArray(val) ? val.join(', ') : val
+      } else if (f.type === 'array' && Array.isArray(val)) {
+        val = val.join(', ')
       }
       setValue(f.key, val)
     })
     setIsModalOpen(true)
   }
 
-  const onSubmit = (formData: any) => {
+  const onSubmit = (formData: CrudFormData) => {
     // Process types
     fields.forEach(f => {
-      if (f.type === 'number' && formData[f.key]) formData[f.key] = Number(formData[f.key])
-      if (f.type === 'boolean') formData[f.key] = formData[f.key] === 'true' || formData[f.key] === true
-      if (f.type === 'array' && formData[f.key]) {
-        formData[f.key] = formData[f.key].split(',').map((s: string) => s.trim()).filter(Boolean)
+      const val = formData[f.key]
+      if (f.type === 'number' && val) formData[f.key] = Number(val)
+      if (f.type === 'boolean') formData[f.key] = val === 'true' || val === true
+      if (f.type === 'array' && typeof val === 'string' && val) {
+        formData[f.key] = val.split(',').map((s) => s.trim()).filter(Boolean)
       }
     })
 
@@ -244,7 +261,7 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item: any) => (
+              {items.map((item) => (
                 <TableRow key={item.id}>
                   {columns.map(col => {
                     const value = item[col.key]
@@ -252,7 +269,7 @@ export function GenericCrud({ entityName, endpoint, columns, fields = [], readOn
                       ? (value ? 'Yes' : 'No')
                       : Array.isArray(value)
                         ? value.join(', ')
-                        : value
+                        : value == null ? '' : String(value)
                     return (
                       <TableCell key={col.key} className="truncate max-w-[200px]">{display}</TableCell>
                     )

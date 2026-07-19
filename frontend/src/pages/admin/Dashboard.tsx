@@ -1,14 +1,40 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiClient } from '@/services/api'
+import { api } from '@/services/api'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 import { API_ROUTES, QUERY_KEYS } from '@/constants'
 
+interface JdQueryRow {
+  id: string
+  createdAt: string
+  hrName?: string
+  companyName?: string
+  jdText: string
+  matchScore: number
+}
+
+interface ContactLeadRow {
+  id: string
+  createdAt: string
+  name: string
+  email: string
+  subject: string
+}
+
+interface DashboardStats {
+  totalJdQueries?: number
+  averageMatchScore?: number
+  totalContactLeads?: number
+  totalResumeDownloads?: number
+  recentJdQueries?: JdQueryRow[]
+  recentContactLeads?: ContactLeadRow[]
+}
+
 export function AdminDashboard() {
   const { data: statsResp, isLoading } = useQuery({
     queryKey: QUERY_KEYS.DASHBOARD_STATS,
-    queryFn: () => apiClient.get(API_ROUTES.ADMIN_DASHBOARD_STATS)
+    queryFn: () => api.get<DashboardStats>(API_ROUTES.ADMIN_DASHBOARD_STATS)
   })
 
   if (isLoading) {
@@ -18,6 +44,7 @@ export function AdminDashboard() {
   const stats = statsResp?.data || {}
   const queries = stats.recentJdQueries || []
   const leads = stats.recentContactLeads || []
+
 
   return (
     <div className="space-y-8">
@@ -71,7 +98,7 @@ export function AdminDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {queries.map((q: any) => (
+              {queries.map((q) => (
                 <TableRow key={q.id}>
                   <TableCell>{new Date(q.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell>{q.hrName} @ {q.companyName}</TableCell>
@@ -101,7 +128,7 @@ export function AdminDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {leads.map((l: any) => (
+              {leads.map((l) => (
                 <TableRow key={l.id}>
                   <TableCell>{new Date(l.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell>{l.name} ({l.email})</TableCell>

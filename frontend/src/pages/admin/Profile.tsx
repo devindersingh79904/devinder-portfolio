@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiClient, getResumeDownloadUrl } from '@/services/api'
+import { api, getResumeDownloadUrl } from '@/services/api'
+import type { Profile } from '@/types'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,7 +19,7 @@ export function AdminProfile() {
 
   const changePasswordMutation = useMutation({
     mutationFn: (data: { currentPassword: string; newPassword: string }) =>
-      apiClient.post(API_ROUTES.ADMIN_CHANGE_PASSWORD, {
+      api.post(API_ROUTES.ADMIN_CHANGE_PASSWORD, {
         current_password: data.currentPassword,
         new_password: data.newPassword,
       }),
@@ -27,7 +28,7 @@ export function AdminProfile() {
       setCurrentPassword('')
       setNewPassword('')
     },
-    onError: (err: any) => toast.error(err.message || 'Failed to change password'),
+    onError: (err) => toast.error(err.message || 'Failed to change password'),
   })
 
   const handleChangePassword = (e: React.FormEvent) => {
@@ -40,7 +41,7 @@ export function AdminProfile() {
 
   const { data: profileResp, isLoading } = useQuery({
     queryKey: QUERY_KEYS.ADMIN_PROFILE,
-    queryFn: () => apiClient.get(API_ROUTES.ADMIN_PROFILE)
+    queryFn: () => api.get<Profile>(API_ROUTES.ADMIN_PROFILE)
   })
   const profile = profileResp?.data
 
@@ -61,7 +62,7 @@ export function AdminProfile() {
   }, [profile, reset])
 
   const profileMutation = useMutation({
-    mutationFn: (data: any) => apiClient.put(API_ROUTES.ADMIN_PROFILE, data),
+    mutationFn: (data: Record<string, unknown>) => api.put(API_ROUTES.ADMIN_PROFILE, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN_PROFILE })
       toast.success('Profile details updated successfully!')
@@ -72,13 +73,13 @@ export function AdminProfile() {
   const uploadMutation = useMutation({
     // Do NOT set Content-Type manually: the browser/axios must set
     // multipart/form-data WITH the boundary token, or the backend can't parse the file.
-    mutationFn: (formData: FormData) => apiClient.post(API_ROUTES.ADMIN_PROFILE_RESUME, formData),
+    mutationFn: (formData: FormData) => api.post(API_ROUTES.ADMIN_PROFILE_RESUME, formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN_PROFILE })
       toast.success('Resume uploaded successfully!')
       setFile(null)
     },
-    onError: (err: any) => {
+    onError: (err) => {
       toast.error(err.message || 'Failed to upload resume')
     }
   })
@@ -97,7 +98,7 @@ export function AdminProfile() {
     uploadMutation.mutate(formData)
   }
 
-  const onProfileSubmit = (data: any) => {
+  const onProfileSubmit = (data: Record<string, unknown>) => {
     profileMutation.mutate(data)
   }
 

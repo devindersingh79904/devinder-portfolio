@@ -5,7 +5,7 @@ interface SeoProps {
   title: string
   description?: string
   image?: string
-  jsonLd?: Record<string, any> | null | false
+  jsonLd?: Record<string, unknown> | null | false
 }
 
 // Centralizes page metadata: title, description, canonical, Open Graph, Twitter card,

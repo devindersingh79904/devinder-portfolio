@@ -49,4 +49,5 @@ function Badge({
   })
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- variants shared by consumers
 export { Badge, badgeVariants }

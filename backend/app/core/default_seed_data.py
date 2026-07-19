@@ -57,7 +57,15 @@ SKILLS_SEED = [
   {"name": "LangChain", "category": "AI", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 34, "is_active": True},
   {"name": "Prompt Engineering", "category": "AI", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 35, "is_active": True},
   {"name": "MCP", "category": "AI", "proficiency": "Beginner", "years_of_experience": 0, "display_order": 36, "is_active": True},
-  {"name": "Generative AI", "category": "AI", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 37, "is_active": True}
+  {"name": "Generative AI", "category": "AI", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 37, "is_active": True},
+
+  {"name": "Tailwind CSS", "category": "Frontend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 38, "is_active": True},
+  {"name": "Vite", "category": "Frontend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 39, "is_active": True},
+  {"name": "React Query", "category": "Frontend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 40, "is_active": True},
+  {"name": "Zod", "category": "Frontend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 41, "is_active": True},
+
+  {"name": "SQLAlchemy", "category": "Backend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 42, "is_active": True},
+  {"name": "Pydantic", "category": "Backend", "proficiency": "Advanced", "years_of_experience": 1, "display_order": 43, "is_active": True}
 ]
 
 EXPERIENCE_SEED = [
@@ -166,6 +174,31 @@ PROJECTS_SEED = [
     "is_active": True
   },
   {
+    "seed_key": "proj-portfolio",
+    "title": "Portfolio Website (this site)",
+    "short_description": "A themed, content-managed portfolio with page analytics and configurable sections — plus an AI JD-Match that scores a recruiter's job description against my profile using Claude.",
+    "detailed_description": "This very website: a single-page, dark/light themed portfolio that is fully content-managed, so every section can be updated without a redeploy. The FastAPI backend follows a clean layered architecture (routers -> services -> repositories -> SQLAlchemy models) with a consistent APIResponse envelope, correlation IDs, and request rate limiting. The React 19 + TypeScript frontend is fully typed (zero `any`), fetches through a typed Axios + TanStack Query layer that unwraps the API envelope, and is styled with Tailwind CSS and shadcn/ui. Content across projects, experience, education, skills, and certifications is data-driven, the resume is served as a downloadable PDF, public sections can be toggled on or off, and page-view analytics can be disabled entirely.",
+    "problem_solved": "Gives me a self-hosted, fully editable portfolio (content changes with no redeploy) and turns recruiter screening into a two-way tool — a recruiter can instantly see how well my profile fits their job description, backed by real project and experience data.",
+    "tech_stack": ["React", "TypeScript", "Vite", "TanStack Query", "Axios", "Tailwind CSS", "shadcn/ui", "React Hook Form", "Zod", "FastAPI", "Python", "SQLAlchemy", "Pydantic", "Alembic", "PostgreSQL", "Anthropic Claude", "Docker", "Nginx"],
+    "features": [
+      "AI JD Match: Claude scores a pasted job description against the profile (match score, matched/developing/missing skills, relevant experience & projects) with an offline keyword-heuristic fallback",
+      "Data-driven content for projects, experience, education, skills, and certifications",
+      "Resume served as a downloadable PDF with last-updated metadata",
+      "Configurable feature toggles to show or hide public sections",
+      "Contact enquiries and JD-match history with CSV export",
+      "Page-view and event analytics with an opt-out toggle",
+      "Layered FastAPI backend (routers/services/repositories) with a unified APIResponse envelope, correlation IDs, and rate limiting",
+      "Single-page dark/light themed UI, fully typed (no `any`) and mobile-responsive"
+    ],
+    "github_url": "https://github.com/devindersingh79904/devinder-portfolio",
+    "live_url": "https://devinderpanesar.com",
+    "demo_url": None,
+    "architecture_url": None,
+    "display_order": 3,
+    "is_featured": True,
+    "is_active": True
+  },
+  {
     "seed_key": "proj-credilink",
     "title": "CrediLink – P2P Lending Platform",
     "short_description": "Peer-to-peer lending platform with borrower/lender roles, loan workflows, guarantor approval, EMI engine, and credit score logic.",
@@ -184,7 +217,7 @@ PROJECTS_SEED = [
     "live_url": None,
     "demo_url": None,
     "architecture_url": None,
-    "display_order": 3,
+    "display_order": 4,
     "is_featured": True,
     "is_active": True
   },
@@ -205,7 +238,7 @@ PROJECTS_SEED = [
     "live_url": None,
     "demo_url": None,
     "architecture_url": None,
-    "display_order": 4,
+    "display_order": 5,
     "is_featured": False,
     "is_active": True
   },
@@ -226,7 +259,7 @@ PROJECTS_SEED = [
     "live_url": "https://arunmobilecare.com/",
     "demo_url": None,
     "architecture_url": None,
-    "display_order": 5,
+    "display_order": 6,
     "is_featured": False,
     "is_active": True
   }

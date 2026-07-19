@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiClient } from '@/services/api'
+import { api } from '@/services/api'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { API_ROUTES, QUERY_KEYS } from '@/constants'
+import type { FeatureFlag, SiteSettings } from '@/types'
 
-const FEATURE_TOGGLES: { key: string; label: string; description: string }[] = [
+const FEATURE_TOGGLES: { key: FeatureFlag; label: string; description: string }[] = [
   { key: 'jdMatchEnabled', label: 'JD Match', description: 'Public JD Match page, nav link, and API.' },
   { key: 'projectsEnabled', label: 'Projects', description: 'Projects section and pages.' },
   { key: 'skillsEnabled', label: 'Skills', description: 'Skills section and page.' },
@@ -26,24 +27,24 @@ export function AdminSettings() {
 
   const { data: settingsResp, isLoading } = useQuery({
     queryKey: QUERY_KEYS.ADMIN_SETTINGS,
-    queryFn: () => apiClient.get(API_ROUTES.ADMIN_SETTINGS),
+    queryFn: () => api.get<SiteSettings>(API_ROUTES.ADMIN_SETTINGS),
   })
   const settings = settingsResp?.data
 
-  const [jdModel, setJdModel] = useState('')
+  // Seed the model input from the fetched settings, but let a user edit override
+  // it — deriving avoids a setState-in-effect sync.
+  const [jdModelEdit, setJdModelEdit] = useState<string | null>(null)
   const [apiKey, setApiKey] = useState('')
-  useEffect(() => {
-    if (settings) setJdModel(settings.jdMatchModel || '')
-  }, [settings])
+  const jdModel = jdModelEdit ?? (settings?.jdMatchModel || '')
 
   const updateMutation = useMutation({
-    mutationFn: (data: Record<string, any>) => apiClient.put(API_ROUTES.ADMIN_SETTINGS, data),
+    mutationFn: (data: Partial<SiteSettings>) => api.put(API_ROUTES.ADMIN_SETTINGS, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN_SETTINGS })
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PUBLIC_SETTINGS })
       toast.success('Settings updated successfully!')
     },
-    onError: (err: any) => toast.error(err.message || 'Failed to update settings'),
+    onError: (err) => toast.error(err.message || 'Failed to update settings'),
   })
 
   if (isLoading) return <div className="p-8">Loading settings...</div>
@@ -105,7 +106,7 @@ export function AdminSettings() {
           <div className="space-y-2">
             <Label htmlFor="jdModel">Model</Label>
             <div className="flex gap-2">
-              <Input id="jdModel" value={jdModel} onChange={e => setJdModel(e.target.value)} placeholder="claude-haiku-4-5" />
+              <Input id="jdModel" value={jdModel} onChange={e => setJdModelEdit(e.target.value)} placeholder="claude-haiku-4-5" />
               <Button variant="outline" disabled={updateMutation.isPending} onClick={() => updateMutation.mutate({ jdMatchModel: jdModel })}>
                 Save
               </Button>

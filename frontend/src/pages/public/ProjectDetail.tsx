@@ -1,16 +1,18 @@
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { apiClient } from '@/services/api'
+import { api } from '@/services/api'
 import { Seo } from '@/components/Seo'
 import { ArrowLeft, ExternalLink, MonitorPlay } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { API_ROUTES, QUERY_KEYS, ROUTES } from '@/constants'
+import type { Project } from '@/types'
 
 export function ProjectDetail() {
   const { projectId } = useParams<{ projectId: string }>()
 
   const { data: response, isLoading, isError } = useQuery({
     queryKey: QUERY_KEYS.PROJECT_DETAIL(projectId!),
-    queryFn: () => apiClient.get(API_ROUTES.PROJECT_DETAIL(projectId as string)),
+    queryFn: () => api.get<Project>(API_ROUTES.PROJECT_DETAIL(projectId as string)),
     enabled: !!projectId,
   })
 
@@ -18,7 +20,7 @@ export function ProjectDetail() {
     return <p className="pf-page-lead">Loading project details…</p>
   }
 
-  if (isError || !(response as any)?.data) {
+  if (isError || !response?.data) {
     return (
       <div>
         <Link to={ROUTES.HOME} className="pf-back">
@@ -29,7 +31,7 @@ export function ProjectDetail() {
     )
   }
 
-  const project = (response as any).data
+  const project = response.data
   const techStack: string[] = Array.isArray(project.techStack) ? project.techStack : []
   const features: string[] = Array.isArray(project.features) ? project.features : []
 
@@ -38,7 +40,7 @@ export function ProjectDetail() {
     project.githubUrl && { label: 'Source code', url: project.githubUrl, icon: ExternalLink },
     project.demoUrl && { label: 'Video demo', url: project.demoUrl, icon: MonitorPlay },
     project.architectureUrl && { label: 'Architecture', url: project.architectureUrl, icon: ExternalLink },
-  ].filter(Boolean) as Array<{ label: string; url: string; icon: any }>
+  ].filter(Boolean) as Array<{ label: string; url: string; icon: LucideIcon }>
 
   return (
     <div style={{ maxWidth: 920 }}>

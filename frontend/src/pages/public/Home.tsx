@@ -3,16 +3,17 @@ import { useQuery } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import { Download, Moon, Sun } from 'lucide-react'
-import { apiClient, getResumeDownloadUrl } from '@/services/api'
+import { api, getResumeDownloadUrl } from '@/services/api'
 import { LoadError } from '@/components/LoadError'
 import { Seo } from '@/components/Seo'
 import { API_ROUTES, QUERY_KEYS, ROUTES, SECTIONS, sectionHref } from '@/constants'
+import type { SectionId } from '@/constants'
 import { SKILL_CATEGORIES } from '@/constants/enums'
 import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
 import { trackEvent, usePageViewTracker, setAnalyticsEnabled } from '@/services/analytics'
 import { logger } from '@/lib/logger'
 import { useTheme } from '@/lib/useTheme'
-import type { Profile, Project, Experience, Education, Skill, Certification } from '@/types'
+import type { Profile, Project, Experience, Education, Skill, Certification, SiteSettings, FeatureFlag } from '@/types'
 import './portfolio.css'
 
 const log = logger.child('home')
@@ -76,7 +77,7 @@ function accentLastWord(name?: string) {
 }
 
 const useApi = <T,>(key: readonly unknown[], route: string, enabled = true) =>
-  useQuery<{ data: T }>({ queryKey: key, queryFn: () => apiClient.get(route), enabled })
+  useQuery({ queryKey: key, queryFn: () => api.get<T>(route), enabled })
 
 export function Home() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -84,9 +85,9 @@ export function Home() {
 
   usePageViewTracker()
 
-  const settingsQ = useApi<Record<string, boolean>>(QUERY_KEYS.PUBLIC_SETTINGS, API_ROUTES.SETTINGS)
-  const flags = settingsQ.data?.data || {}
-  const on = (flag: string) => flags[flag] ?? true
+  const settingsQ = useApi<SiteSettings>(QUERY_KEYS.PUBLIC_SETTINGS, API_ROUTES.SETTINGS)
+  const flags: SiteSettings = settingsQ.data?.data ?? {}
+  const on = (flag: FeatureFlag) => flags[flag] ?? true
 
   // Mirror the analytics opt-in the shared PublicLayout applies to other pages.
   useEffect(() => {
@@ -136,7 +137,7 @@ export function Home() {
 
   // In-page nav: section anchors filtered by feature flags, in scroll order.
   const navSections = useMemo(() => {
-    const items: Array<{ id: string; label: string }> = [{ id: SECTIONS.HOME, label: 'Home' }]
+    const items: Array<{ id: SectionId; label: string }> = [{ id: SECTIONS.HOME, label: 'Home' }]
     if (profile?.summary) items.push({ id: SECTIONS.ABOUT, label: 'About' })
     if (on('experienceEnabled') && experience.length) items.push({ id: SECTIONS.EXPERIENCE, label: 'Experience' })
     if (on('projectsEnabled') && projects.length) items.push({ id: SECTIONS.PROJECTS, label: 'Projects' })
@@ -251,7 +252,7 @@ export function Home() {
           </a>
           <div className="pf-nav-links">
             {navSections.map((item) => (
-              <a key={item.id} href={sectionHref(item.id as any)} data-nav-link={item.id} className="pf-nav-link">
+              <a key={item.id} href={sectionHref(item.id)} data-nav-link={item.id} className="pf-nav-link">
                 {item.label}
               </a>
             ))}

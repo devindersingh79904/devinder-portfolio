@@ -1,4 +1,6 @@
 export * from './common'
+export * from './settings'
+export * from './metadata'
 export * from './profile'
 export * from './project'
 export * from './experience'

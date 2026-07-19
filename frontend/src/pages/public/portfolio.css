@@ -502,6 +502,11 @@ html:has(.pf) { scroll-behavior: smooth; }
 .pf [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---- responsive ---- */
+/* Long single words (names, URLs) shouldn't push a horizontal scrollbar on
+   narrow screens. */
+.pf-h1, .pf-h2, .pf-page-title, .pf-contact-h2, .pf-exp-company, .pf-h3,
+.pf-edu-degree, .pf-cert-title { overflow-wrap: anywhere; }
+
 @media (max-width: 900px) {
   .pf-hero-grid { grid-template-columns: 1fr; gap: 36px; }
   .pf-photo-wrap { justify-self: start; }
@@ -514,10 +519,44 @@ html:has(.pf) { scroll-behavior: smooth; }
   .pf-cert-grid { grid-template-columns: 1fr; }
   .pf-stats { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Below the tablet breakpoint the ~10-item section nav would wrap into a tall,
+   cluttered block that overlaps content (the fixed-nav content offset assumes a
+   single row). Collapse it to one horizontally-scrollable row instead. */
+@media (max-width: 760px) {
+  .pf-nav-inner { gap: 12px; }
+  .pf-logo { flex-shrink: 0; }
+  .pf-nav-links {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .pf-nav-links::-webkit-scrollbar { display: none; }
+  .pf-nav-link, .pf-theme-toggle, .pf-nav-resume { flex-shrink: 0; }
+}
+
 @media (max-width: 640px) {
   .pf-container { padding: 0 18px; }
   .pf-nav-inner { padding: 12px 18px; }
   .pf-logo-text { display: none; }
   .pf-nav-link { font-size: 11.5px; padding: 7px 9px; }
   .pf-section { padding: 56px 0; }
+  .pf-hero { padding: 96px 0 48px; }
+  .pf-page { padding: 104px 0 72px; }
+  .pf-card { padding: 22px 20px; }
+  .pf-exp-card { padding: 24px 22px; }
+  .pf-proj-card { padding: 24px 22px 22px; }
+  .pf-contact { padding: 56px 0 80px; }
+}
+
+/* Very small phones: single-column stats and a touch more breathing room. */
+@media (max-width: 420px) {
+  .pf-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pf-stat { padding: 16px 14px; }
+  .pf-cta-row { gap: 10px; }
+  .pf-btn-primary, .pf-btn-ghost { width: 100%; justify-content: center; }
 }

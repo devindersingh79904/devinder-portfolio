@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { apiClient, getResumeDownloadUrl } from '@/services/api'
+import { api, getResumeDownloadUrl } from '@/services/api'
 import { Seo } from '@/components/Seo'
 import { LoadError } from '@/components/LoadError'
 import { ArrowLeft, Mail, Phone, Briefcase, Code2, MapPin, Download } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { API_ROUTES, QUERY_KEYS, ROUTES } from '@/constants'
 import { trackEvent } from '@/services/analytics'
 import { ANALYTICS_EVENTS } from '@/constants/analyticsEvents'
@@ -12,10 +13,10 @@ import type { Profile } from '@/types'
 export function Contact() {
   const { data: profileResp, isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEYS.PUBLIC_PROFILE,
-    queryFn: () => apiClient.get(API_ROUTES.PROFILE),
+    queryFn: () => api.get<Profile>(API_ROUTES.PROFILE),
   })
 
-  const profile: Profile | undefined = (profileResp as any)?.data
+  const profile = profileResp?.data
 
   if (isError) return <LoadError message="Couldn't load contact details." onRetry={() => refetch()} />
 
@@ -42,7 +43,7 @@ export function Contact() {
       external: true,
     },
     profile?.location && { icon: MapPin, label: 'Location', value: profile.location },
-  ].filter(Boolean) as Array<{ icon: any; label: string; value: string; href?: string; external?: boolean }>
+  ].filter(Boolean) as Array<{ icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }>
 
   return (
     <div style={{ maxWidth: 760 }}>
