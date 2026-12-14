@@ -8,6 +8,7 @@ Minimal-token map of the whole system. Full detail lives behind these links; don
 | [architecture.md](architecture.md) | diagram, tech stack, data flow, env vars, security invariants |
 | [spec.md](spec.md) | implemented vs planned features, API surface, edge cases, gaps→tickets |
 | [planning-log.md](planning-log.md) | dated decisions, board/Jira linkage status |
+| [deploy-checklist.md](deploy-checklist.md) | prod-readiness audit with per-claim evidence (DP-4) |
 | [hld.md](hld.md) / [lld.md](lld.md) | pre-existing human-facing design docs (schema, module layout) |
 | ../README.md | canonical setup/run commands (Docker + local) |
 | `project.json` | Jira projectKey binding (**not created yet** — pending manual Jira project creation) |
