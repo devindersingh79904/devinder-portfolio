@@ -17,7 +17,7 @@
 
 1. **No automated tests exist** (0 project-level test files). Priority: backend pytest for JD fallback heuristics + auth; frontend vitest for utils/api client.
 2. **No CI workflow** (.github has only modernize runtime hooks): add lint+typecheck+tests on push to master/dev.
-3. **API contract drift risk**: TS types are hand-mirrored from Pydantic schemas; no codegen or snapshot test guards them.
+3. **API contract drift risk**: TS types are hand-mirrored from Pydantic schemas; no codegen or snapshot test guards them. → **Guarded since DP-3**: `backend/scripts/check_api_contract.py` fingerprints every concrete schema model into `scripts/api_snapshot.json`; regenerate after intentional API changes with `python scripts/check_api_contract.py --write` and commit the diff; warn-only CI job flips to blocking once stable.
 4. Deployment hardening beyond compose (healthchecks wired? rate-limit tuning per prod origin, HTTPS/reverse proxy notes) — verify before production use.
 5. Contact-leads CSV export & analytics retention edge cases (>1M rows pagination export?).
 
