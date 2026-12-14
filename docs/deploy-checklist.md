@@ -17,5 +17,6 @@ Verified against actual files on 2026-12-14; every claim cites its source. ❌ i
 | 11 | CORS default was wildcard `*` in compose | ❌→fixed | DP-4 changed `CORS_ALLOWED_ORIGINS:-*` to required fail-fast (`:?`) so an unset .env can't silently expose the API cross-origin. Set explicit origins in `.env` (see root `.env.example`). |
 | 12 | Exposed ports 5432/8000 publicly | ⚠️ advisory | single-host posture acceptable behind host firewall/reverse proxy; do NOT port-forward Postgres — restrict to internal network if you add one later |
 | 13 | Node version parity local(24)/CI(22)/image(20) | ⚠️ minor drift | all satisfy Vite engines today; unify opportunistically when touching Dockerfiles next |
+| 14 | Shell script line endings break containers on Windows checkouts | ❌→fixed | DP-5 E2E caught `entrypoint.sh` crash-looping (`env: 'sh\r'`) under autocrlf=true. Root `.gitattributes` now forces `*.sh text eol=lf`; worktree normalized; stack boots healthy. Any future clone is protected by the committed attribute file. |
 
 Open follow-ups filed from this audit: none beyond row 6/12 advisories (deliberately deferred ops tasks, tracked here rather than as new tickets).

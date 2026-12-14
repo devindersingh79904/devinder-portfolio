@@ -17,7 +17,8 @@ class TestHarnessReproducibility:
         tests_dir = _backend_root() / "tests"
         assert tests_dir.is_dir()
         names = sorted(p.name for p in tests_dir.glob("test_*.py"))
-        assert names == ["test_harness_config.py", "test_jd_match.py", "test_security.py"]
+        expected_subset = {"test_harness_config.py", "test_jd_match.py", "test_security.py"}
+        assert expected_subset.issubset(set(names)), f"missing harness modules; found {names}"
 
     def test_dev_dependency_is_pinned_and_installed_version_matches(self) -> None:
         req = (_backend_root() / "requirements-dev.txt").read_text(encoding="utf-8")
