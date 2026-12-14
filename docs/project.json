@@ -1,0 +1,8 @@
+{
+  "projectKey": "DP",
+  "projectName": "Devinder Portfolio",
+  "boardColumns": ["Planning", "To Do", "In Dev", "Strict Review", "QA", "Merged to Dev", "Done"],
+  "siteUrl": "https://devindersingh79904.atlassian.net",
+  "jiraProjectUrl": "https://devindersingh79904.atlassian.net/jira/software/projects/DP/boards/35",
+  "createdAt": "2026-12-14"
+}
