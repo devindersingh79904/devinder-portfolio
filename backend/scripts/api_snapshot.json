@@ -1,0 +1,410 @@
+{
+  "AdminLogin": {
+    "email": "!string",
+    "password": "!string"
+  },
+  "AnalyticsEventCreate": {
+    "eventType": "!string",
+    "metadata": "?(null | object)",
+    "pageUrl": "?(null | string)"
+  },
+  "AnalyticsEventOut": {
+    "createdAt": "!string",
+    "eventType": "!string",
+    "id": "!string",
+    "metadata": "?(null | object)",
+    "pageUrl": "?(null | string)"
+  },
+  "BaseSchema": {},
+  "CertificationBase": {
+    "credentialId": "?(null | string)",
+    "credentialUrl": "?(null | string)",
+    "displayOrder": "?integer",
+    "expiryDate": "?(null | string)",
+    "isActive": "?boolean",
+    "issueDate": "?(null | string)",
+    "issuer": "!string",
+    "skills": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "CertificationCreate": {
+    "credentialId": "?(null | string)",
+    "credentialUrl": "?(null | string)",
+    "displayOrder": "?integer",
+    "expiryDate": "?(null | string)",
+    "isActive": "?boolean",
+    "issueDate": "?(null | string)",
+    "issuer": "!string",
+    "skills": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "CertificationOut": {
+    "credentialId": "?(null | string)",
+    "credentialUrl": "?(null | string)",
+    "displayOrder": "?integer",
+    "expiryDate": "?(null | string)",
+    "id": "!string",
+    "isActive": "?boolean",
+    "issueDate": "?(null | string)",
+    "issuer": "!string",
+    "skills": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "CertificationUpdate": {
+    "credentialId": "?(null | string)",
+    "credentialUrl": "?(null | string)",
+    "displayOrder": "?integer",
+    "expiryDate": "?(null | string)",
+    "isActive": "?boolean",
+    "issueDate": "?(null | string)",
+    "issuer": "?(null | string)",
+    "skills": "?(list[string] | null)",
+    "title": "?(null | string)"
+  },
+  "ChangePasswordRequest": {
+    "current_password": "!string",
+    "new_password": "!string"
+  },
+  "ContactLeadCreate": {
+    "company": "?(null | string)",
+    "email": "!string",
+    "message": "!string",
+    "name": "!string",
+    "subject": "!string"
+  },
+  "ContactLeadOut": {
+    "company": "?(null | string)",
+    "createdAt": "!string",
+    "email": "!string",
+    "id": "!string",
+    "message": "!string",
+    "name": "!string",
+    "source": "?(null | string)",
+    "subject": "!string"
+  },
+  "DashboardStats": {
+    "averageMatchScore": "!number",
+    "recentContactLeads": "!list[ContactLeadOut]",
+    "recentJdQueries": "!list[JDQueryOut]",
+    "totalContactLeads": "!integer",
+    "totalJdQueries": "!integer",
+    "totalResumeDownloads": "!integer"
+  },
+  "EducationBase": {
+    "degree": "!string",
+    "description": "?(null | string)",
+    "displayOrder": "?integer",
+    "endYear": "?(integer | null)",
+    "fieldOfStudy": "?(null | string)",
+    "grade": "?(null | string)",
+    "institutionName": "!string",
+    "isActive": "?boolean",
+    "startYear": "?(integer | null)"
+  },
+  "EducationCreate": {
+    "degree": "!string",
+    "description": "?(null | string)",
+    "displayOrder": "?integer",
+    "endYear": "?(integer | null)",
+    "fieldOfStudy": "?(null | string)",
+    "grade": "?(null | string)",
+    "institutionName": "!string",
+    "isActive": "?boolean",
+    "startYear": "?(integer | null)"
+  },
+  "EducationOut": {
+    "degree": "!string",
+    "description": "?(null | string)",
+    "displayOrder": "?integer",
+    "endYear": "?(integer | null)",
+    "fieldOfStudy": "?(null | string)",
+    "grade": "?(null | string)",
+    "id": "!string",
+    "institutionName": "!string",
+    "isActive": "?boolean",
+    "startYear": "?(integer | null)"
+  },
+  "EducationUpdate": {
+    "degree": "?(null | string)",
+    "description": "?(null | string)",
+    "displayOrder": "?integer",
+    "endYear": "?(integer | null)",
+    "fieldOfStudy": "?(null | string)",
+    "grade": "?(null | string)",
+    "institutionName": "?(null | string)",
+    "isActive": "?boolean",
+    "startYear": "?(integer | null)"
+  },
+  "ErrorDetail": {
+    "code": "!string",
+    "field": "?(null | string)",
+    "message": "!string"
+  },
+  "ExperienceBase": {
+    "achievements": "?(list[string] | null)",
+    "companyName": "!string",
+    "displayOrder": "?integer",
+    "endDate": "?(null | string)",
+    "isActive": "?boolean",
+    "isCurrent": "?boolean",
+    "location": "?(null | string)",
+    "role": "!string",
+    "startDate": "!string",
+    "summary": "?(null | string)",
+    "techStack": "?(list[string] | null)"
+  },
+  "ExperienceCreate": {
+    "achievements": "?(list[string] | null)",
+    "companyName": "!string",
+    "displayOrder": "?integer",
+    "endDate": "?(null | string)",
+    "isActive": "?boolean",
+    "isCurrent": "?boolean",
+    "location": "?(null | string)",
+    "role": "!string",
+    "startDate": "!string",
+    "summary": "?(null | string)",
+    "techStack": "?(list[string] | null)"
+  },
+  "ExperienceOut": {
+    "achievements": "?(list[string] | null)",
+    "companyName": "!string",
+    "displayOrder": "?integer",
+    "endDate": "?(null | string)",
+    "id": "!string",
+    "isActive": "?boolean",
+    "isCurrent": "?boolean",
+    "location": "?(null | string)",
+    "role": "!string",
+    "startDate": "!string",
+    "summary": "?(null | string)",
+    "techStack": "?(list[string] | null)"
+  },
+  "ExperienceUpdate": {
+    "achievements": "?(list[string] | null)",
+    "companyName": "?(null | string)",
+    "displayOrder": "?integer",
+    "endDate": "?(null | string)",
+    "isActive": "?boolean",
+    "isCurrent": "?boolean",
+    "location": "?(null | string)",
+    "role": "?(null | string)",
+    "startDate": "?(null | string)",
+    "summary": "?(null | string)",
+    "techStack": "?(list[string] | null)"
+  },
+  "JDMatchResult": {
+    "matchScore": "!number",
+    "matchedSkills": "!list[string]",
+    "missingSkills": "!list[string]",
+    "relevantExperience": "!list[object]",
+    "relevantProjects": "!list[object]",
+    "summary": "!string",
+    "weakSkills": "!list[string]"
+  },
+  "JDQueryCreate": {
+    "companyName": "?(null | string)",
+    "hrEmail": "?(null | string)",
+    "hrName": "?(null | string)",
+    "jdText": "!string",
+    "roleTitle": "?(null | string)"
+  },
+  "JDQueryOut": {
+    "company_name": "?(null | string)",
+    "created_at": "!string",
+    "hr_email": "?(null | string)",
+    "hr_name": "?(null | string)",
+    "id": "!string",
+    "jd_text": "!string",
+    "match_score": "!number",
+    "result_json": "?(JDMatchResult | null)",
+    "role_title": "?(null | string)"
+  },
+  "ORMBase": {},
+  "ProfileBase": {
+    "email": "!string",
+    "fullName": "!string",
+    "githubUrl": "?(null | string)",
+    "headline": "!string",
+    "linkedinUrl": "?(null | string)",
+    "location": "?(null | string)",
+    "phone": "?(null | string)",
+    "profileImageUrl": "?(null | string)",
+    "summary": "?(null | string)"
+  },
+  "ProfileCreate": {
+    "email": "!string",
+    "fullName": "!string",
+    "githubUrl": "?(null | string)",
+    "headline": "!string",
+    "linkedinUrl": "?(null | string)",
+    "location": "?(null | string)",
+    "phone": "?(null | string)",
+    "profileImageUrl": "?(null | string)",
+    "summary": "?(null | string)"
+  },
+  "ProfileOut": {
+    "email": "!string",
+    "fullName": "!string",
+    "githubUrl": "?(null | string)",
+    "headline": "!string",
+    "id": "!string",
+    "linkedinUrl": "?(null | string)",
+    "location": "?(null | string)",
+    "phone": "?(null | string)",
+    "profileImageUrl": "?(null | string)",
+    "resumeFileName": "?(null | string)",
+    "resumeUpdatedAt": "?(null | string)",
+    "resumeUrl": "?(null | string)",
+    "summary": "?(null | string)"
+  },
+  "ProfileUpdate": {
+    "email": "?(null | string)",
+    "fullName": "?(null | string)",
+    "githubUrl": "?(null | string)",
+    "headline": "?(null | string)",
+    "linkedinUrl": "?(null | string)",
+    "location": "?(null | string)",
+    "phone": "?(null | string)",
+    "profileImageUrl": "?(null | string)",
+    "summary": "?(null | string)"
+  },
+  "ProjectBase": {
+    "architectureUrl": "?(null | string)",
+    "demoUrl": "?(null | string)",
+    "detailedDescription": "?(null | string)",
+    "displayOrder": "?integer",
+    "features": "?(list[string] | null)",
+    "githubUrl": "?(null | string)",
+    "isActive": "?boolean",
+    "isFeatured": "?boolean",
+    "liveUrl": "?(null | string)",
+    "problemSolved": "?(null | string)",
+    "shortDescription": "?(null | string)",
+    "techStack": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "ProjectCreate": {
+    "architectureUrl": "?(null | string)",
+    "demoUrl": "?(null | string)",
+    "detailedDescription": "?(null | string)",
+    "displayOrder": "?integer",
+    "features": "?(list[string] | null)",
+    "githubUrl": "?(null | string)",
+    "isActive": "?boolean",
+    "isFeatured": "?boolean",
+    "liveUrl": "?(null | string)",
+    "problemSolved": "?(null | string)",
+    "shortDescription": "?(null | string)",
+    "techStack": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "ProjectOut": {
+    "architectureUrl": "?(null | string)",
+    "demoUrl": "?(null | string)",
+    "detailedDescription": "?(null | string)",
+    "displayOrder": "?integer",
+    "features": "?(list[string] | null)",
+    "githubUrl": "?(null | string)",
+    "id": "!string",
+    "isActive": "?boolean",
+    "isFeatured": "?boolean",
+    "liveUrl": "?(null | string)",
+    "problemSolved": "?(null | string)",
+    "shortDescription": "?(null | string)",
+    "techStack": "?(list[string] | null)",
+    "title": "!string"
+  },
+  "ProjectUpdate": {
+    "architectureUrl": "?(null | string)",
+    "demoUrl": "?(null | string)",
+    "detailedDescription": "?(null | string)",
+    "displayOrder": "?integer",
+    "features": "?(list[string] | null)",
+    "githubUrl": "?(null | string)",
+    "isActive": "?boolean",
+    "isFeatured": "?boolean",
+    "liveUrl": "?(null | string)",
+    "problemSolved": "?(null | string)",
+    "shortDescription": "?(null | string)",
+    "techStack": "?(list[string] | null)",
+    "title": "?(null | string)"
+  },
+  "PublicSettingsOut": {
+    "analyticsEnabled": "?boolean",
+    "certificationsEnabled": "?boolean",
+    "contactEnabled": "?boolean",
+    "educationEnabled": "?boolean",
+    "experienceEnabled": "?boolean",
+    "jdMatchEnabled": "?boolean",
+    "projectsEnabled": "?boolean",
+    "resumeEnabled": "?boolean",
+    "skillsEnabled": "?boolean"
+  },
+  "SiteSettingsOut": {
+    "analyticsEnabled": "?boolean",
+    "anthropicApiKeyConfigured": "?boolean",
+    "anthropicApiKeySource": "?(null | string)",
+    "certificationsEnabled": "?boolean",
+    "contactEnabled": "?boolean",
+    "educationEnabled": "?boolean",
+    "experienceEnabled": "?boolean",
+    "jdMatchEnabled": "?boolean",
+    "jdMatchLlmEnabled": "?boolean",
+    "jdMatchModel": "?(null | string)",
+    "projectsEnabled": "?boolean",
+    "resumeEnabled": "?boolean",
+    "skillsEnabled": "?boolean"
+  },
+  "SiteSettingsUpdate": {
+    "analyticsEnabled": "?(boolean | null)",
+    "anthropicApiKey": "?(null | string)",
+    "certificationsEnabled": "?(boolean | null)",
+    "contactEnabled": "?(boolean | null)",
+    "educationEnabled": "?(boolean | null)",
+    "experienceEnabled": "?(boolean | null)",
+    "jdMatchEnabled": "?(boolean | null)",
+    "jdMatchLlmEnabled": "?(boolean | null)",
+    "jdMatchModel": "?(null | string)",
+    "projectsEnabled": "?(boolean | null)",
+    "resumeEnabled": "?(boolean | null)",
+    "skillsEnabled": "?(boolean | null)"
+  },
+  "SkillBase": {
+    "category": "!string",
+    "displayOrder": "?integer",
+    "isActive": "?boolean",
+    "name": "!string",
+    "proficiency": "?(null | string)",
+    "yearsOfExperience": "?(integer | null)"
+  },
+  "SkillCreate": {
+    "category": "!string",
+    "displayOrder": "?integer",
+    "isActive": "?boolean",
+    "name": "!string",
+    "proficiency": "?(null | string)",
+    "yearsOfExperience": "?(integer | null)"
+  },
+  "SkillOut": {
+    "category": "!string",
+    "displayOrder": "?integer",
+    "id": "!string",
+    "isActive": "?boolean",
+    "name": "!string",
+    "proficiency": "?(null | string)",
+    "yearsOfExperience": "?(integer | null)"
+  },
+  "SkillUpdate": {
+    "category": "?(null | string)",
+    "displayOrder": "?integer",
+    "isActive": "?boolean",
+    "name": "?(null | string)",
+    "proficiency": "?(null | string)",
+    "yearsOfExperience": "?(integer | null)"
+  },
+  "Token": {
+    "access_token": "!string",
+    "token_type": "!string"
+  }
+}

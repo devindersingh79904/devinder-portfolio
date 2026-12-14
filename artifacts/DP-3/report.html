@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP-3 — Verification Report</title>
+<style>
+  :root{--bg:#0f1117;--panel:#181b25;--line:#2a2f3d;--text:#e8eaf0;--muted:#9aa3b5;--pass-bg:#123524;--pass-fg:#7ce3a4;--fail-bg:#3d1418;--fail-fg:#ff9daa;}
+  *{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
+  .left{flex:0 0 35%;position:sticky;top:0;max-height:100vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .right{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  h1{font-size:18px;margin:0 0 8px}h2{font-size:13px;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+  a{color:#8ab4f8}.meta{color:var(--muted);font-size:12px;margin-top:12px}p{margin:4px 0}
+  ul.ac{padding-left:2px;list-style:none;margin:0}ul.ac li{margin:2px 0}
+  .ac-PASS::before{content:"\2611  ";color:var(--pass-fg)}.ac-FAIL::before{content:"\2717  ";color:var(--fail-fg)}
+  .badges{display:flex;gap:8px;margin-bottom:10px}.badge{padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .b-total{background:#232a3b;color:#cdd6ea}.b-pass{background:var(--pass-bg);color:var(--pass-fg)}.b-fail{background:var(--fail-bg);color:var(--fail-fg)}
+  .controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}input,select{background:#10131c;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+  table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+  th{color:var(--muted);font-weight:600}tr:hover td{background:#1d2230}
+  .st-PASS,.st-FAIL{padding:1px 8px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
+  .st-PASS{background:var(--pass-bg);color:var(--pass-fg)}.st-FAIL{background:var(--fail-bg);color:var(--fail-fg)}
+  code{background:#10131c;padding:1px 5px;border-radius:4px;font-size:12px}
+  @media(max-width:900px){.wrap{flex-direction:column}.left{position:static;flex:auto;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="left">
+  <h1><a href="https://devindersingh79904.atlassian.net/browse/DP-3">DP-3</a></h1>
+  <div id="title" style="color:var(--muted)"></div>
+  <h2>Acceptance Criteria</h2>
+  <ul class="ac" id="acList"></ul>
+  <h2>Input / Test payload</h2>
+  <p><code>.venv/Scripts/python.exe -m pytest</code> (cwd backend/) — includes 6 script-behaviour cases driving <code>scripts/check_api_contract.py::main()</code> directly plus subprocess-free assertions.</p>
+  <h2>Expected output</h2>
+  <p>All tests pass; live schema matches committed baseline until an intentional change is made with <code>--write</code>.</p>
+  <div class="meta">Last updated: 2026-12-14 &middot; Stage 1 rows below. QA rows appended in Stage 2.</div>
+</aside>
+<main class="right">
+  <div class="badges"><span class="badge b-total" id="bTotal"></span><span class="badge b-pass" id="bPass"></span><span class="badge b-fail" id="bFail"></span></div>
+  <div class="controls">
+    <select id="fOwner"><option value="">All owners</option></select>
+    <select id="fStatus"><option value="">All statuses</option><option>PASS</option><option>FAIL</option></select>
+    <input id="fText" placeholder="search…" size="24">
+  </div>
+  <table><thead><tr><th>Case ID</th><th>Owner</th><th>Scenario &amp; Input</th><th>Expected vs. Actual</th><th>Status</th><th>Screenshot</th><th>Failure Reason / Comments</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+</div>
+
+<script type="application/json" id="cases">
+{
+ "ticket":"DP-3","title":"Guard API contract: snapshot OpenAPI vs hand-written TS types",
+ "acs":[
+  {"id":"AC1","text":"Exit non-zero on unexpected schema drift with readable diff"},
+  {"id":"AC2","text":"Wired into CI as allowlisted step (warning-first this cycle)"},
+  {"id":"AC3","text":"Regeneration procedure documented"}],
+ "map":{"DEV-03":["AC1"],"DEV-04":["AC1"],"DEV-05":["AC1"],"DEV-06":["AC2"],"DEV-07":["AC2","AC1"]},
+ "rows":[
+  {"case":"DEV-01","owner":"Dev","scenario":"first run, no baseline file → writes and exits 0","expected":"rc 0 + 'wrote N models' notice","actual":"match","status":"PASS","shot":"","comment":""},
+  {"case":"DEV-02","owner":"Dev","scenario":"check immediately after fresh --write against same interpreter/session","expected":"rc 0 stable (no false positives from dict ordering)","actual":"match; also verified live CLI prints 'contract OK — 41 models match'","status":"PASS","shot":"","comment":""},
+  {"case":"DEV-03","owner":"Dev","scenario":"corrupt baseline JSON handed to checker","expected":"rc 2 + corrupt-message on stderr","actual":"match","status":"PASS","shot":"","comment":""},
+  {"case":"DEV-04","owner":"Dev","scenario":"tamper one rendered field type in baseline then re-check","expected":"rc 1 + diff line naming the changed model.field","actual":"matches ('~ Model.field: was … now BROKEN-TYPE')","status":"PASS","shot":"","comment":"core AC1 proof"},
+  {"case":"DEV-05","owner":"Dev","scenario":"collect_signature covers representative router response models incl. required-marker prefixing","expected":"ProfileOut/ProjectOut/JDMatchResult present, fields keyed stably","actual":"match","status":"PASS","shot":"","comment":""},
+  {"case":"DEV-06","owner":"Dev","scenario":"CI wiring: warn-only contract job added to ci.yml with pip cache","expected":"job exists, continue-on-error true this cycle per ticket allowance","actual":"present in workflow file reviewed above","status":"PASS","shot":"","comment":"live green-run evidence deferred to post-push checkpoint (same as DP-2)"},
+  {"case":"DEV-07","owner":"Dev","scenario":"full suite execution after DP-3 additions","expected":"all collected tests pass without external services","actual":"38 passed, 1 pre-existing MovedIn20Warning (untouched legacy import)","status":"PASS","shot":"","comment":""}
+ ]
+}
+</script>
+
+<script>
+(function(){
+  var data = JSON.parse(document.getElementById('cases').textContent);
+  document.getElementById('title').textContent = data.ticket + ' — ' + data.title;
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var ownerSel=document.getElementById('fOwner');
+  function render(){
+    var o=ownerSel.value,s=document.getElementById('fStatus').value,q=document.getElementById('fText').value.toLowerCase();
+    var total=0,pass=0,fail=0,html='';
+    data.rows.forEach(function(r){total++;r.status==='PASS'?pass++:fail++;
+      if(o&&r.owner!==o)return;if(s&&r.status!==s)return;
+      if(q&&(r.case+r.scenario+r.comment).toLowerCase().indexOf(q)<0)return;
+      html+='<tr><td>'+esc(r.case)+'</td><td>'+esc(r.owner)+'</td><td>'+esc(r.scenario)+'</td><td>'+esc(r.expected)+' vs <b>'+esc(r.actual)+'</b></td><td><span class="st-'+r.status+'">'+r.status+'</span></td><td>'+(r.shot?'<a href="'+esc(r.shot)+'"><img src="'+esc(r.shot)+'" loading="lazy" width="120"></a>':'—')+'</td><td>'+esc(r.comment)+'</td></tr>';});
+    document.getElementById('rows').innerHTML=html;
+    document.getElementById('bTotal').textContent='Total '+total;
+    document.getElementById('bPass').textContent='Pass '+pass;
+    document.getElementById('bFail').textContent='Fail '+fail;
+  }
+  (function(){
+    var byAc={};Object.keys(data.map||{}).forEach(function(cid){var row=data.rows.filter(function(r){return r.case===cid})[0];if(!row)return;(data.map[cid]||[]).forEach(function(ac){byAc[ac]=byAc[ac]||{p:0,f:0};row.status==='PASS'?byAc[ac].p++:byAc[ac].f++;});});
+    var ul=document.getElementById('acList');
+    data.acs.forEach(function(a){var st=byAc[a.id]?(byAc[a.id].f>0?'FAIL':(byAc[a.id].p>0?'PASS':'pending')):'pending';
+      var li=document.createElement('li');li.className='ac-'+st;li.textContent=a.id+' — '+a.text;ul.appendChild(li);});
+  })();
+  ['change','input'].forEach(function(ev){ownerSel.addEventListener(ev,render);document.getElementById('fStatus').addEventListener(ev,render);document.getElementById('fText').addEventListener(ev,render);});
+  (function(){var seen={};data.rows.forEach(function(r){seen[r.owner]=1;});Object.keys(seen).sort().forEach(function(o){var el=document.createElement('option');el.value=o;el.textContent=o;ownerSel.appendChild(el);});})();
+  render();
+})();
+</script>
+</body>
+</html>

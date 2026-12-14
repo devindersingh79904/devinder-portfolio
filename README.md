@@ -4,6 +4,8 @@ A production-ready full-stack portfolio website featuring an AI-powered Job Desc
 
 Built with **FastAPI**, **PostgreSQL**, **React**, **Vite**, **Tailwind CSS**, and a bespoke Admin Dashboard.
 
+> 📚 Architecture & feature maps live in [`docs/INDEX.md`](docs/INDEX.md).
+
 ## Features
 
 - **Public Portfolio**: Showcase your projects, experience, **education**, **skills**, and certifications — each with its own page and top navigation.
